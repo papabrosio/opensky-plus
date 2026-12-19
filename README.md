@@ -12,6 +12,10 @@ The suggested first model, `nvidia/nemotron-3.5-super-vl:free`, is free and buil
 
 Downloads and updates for Opensky+ come from [papabrosio/opensky-plus releases](https://github.com/papabrosio/opensky-plus/releases). The original Opensky, its downloads and its documentation live at [saadkamal/opensky](https://github.com/saadkamal/opensky); everything below is upstream’s README, with Kilo added where providers are listed.
 
+**Coming from Opensky?** Opensky+ is the same app, same screens, same commands — the only difference is one more choice when you pick your AI: **Kilo**. If you already use Kilo Code, your Kilo account now works here too, starting with a free model. If you don't use Kilo, nothing changes for you; every upstream option (ChatGPT, your own key, local AI) is still there.
+
+**New here? Start in three steps:** 1) Download the Linux AppImage below and make it executable. 2) Create a free Kilo account and a `kilo_pat_` token as described above. 3) Open Opensky+, paste the token, and try “open Downloads.”
+
 ---
 
 # The best open-source alternative to OpenAI Skydive
