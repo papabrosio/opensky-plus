@@ -2,17 +2,52 @@
   <a href="https://saadkamal.github.io/opensky/"><img src="docs/social.png" width="600" alt="Opensky — Your computer, by voice. Open source. Use your ChatGPT plan, your own key or local AI."></a>
 </p>
 
-# Opensky+ — Opensky with Kilo built in
+# Opensky+ — Opensky, plus Kilo, KDE and a wallet-free start
 
-**Opensky+ is a fork of [Opensky](https://github.com/saadkamal/opensky) by Saad Kamal and contributors (MIT), with one addition: [Kilo](https://kilo.ai) as a built-in AI provider.** Everything else is the same app. Paste a Kilo personal access token (it starts with `kilo_pat_`) on the “Paste your API key” screen and Opensky+ recognizes it, connects to Kilo’s gateway, and starts with a free model that can see your screen — no credits needed to try it.
+**[⬇ Download Opensky+ for Linux (AppImage)](https://github.com/papabrosio/opensky-plus/releases/latest)** · [All releases](https://github.com/papabrosio/opensky-plus/releases) · [KDE/Kubuntu guide](docs/linux.md#kde-plasma-on-wayland) · [Upstream Opensky](https://github.com/saadkamal/opensky)
+
+<p>
+  <a href="https://github.com/papabrosio/opensky-plus/actions/workflows/linux-downloads.yml"><img alt="Linux build" src="https://github.com/papabrosio/opensky-plus/actions/workflows/linux-downloads.yml/badge.svg"></a>
+  <a href="https://github.com/papabrosio/opensky-plus/releases"><img alt="GitHub release" src="https://img.shields.io/github/v/release/papabrosio/opensky-plus?color=2768ed&amp;label=Opensky%2B%20download"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-1767d6"></a>
+  <a href="docs/linux.md#kde-plasma-on-wayland"><img alt="KDE Plasma Wayland" src="https://img.shields.io/badge/KDE_Plasma-Wayland-1d99f3"></a>
+</p>
+
+**Opensky+ is a fork of [Opensky](https://github.com/saadkamal/opensky) by Saad Kamal and contributors (MIT).** Same app, same screens, same commands — plus the things below. Paste a Kilo personal access token (it starts with `kilo_pat_`) on the “Paste your API key” screen and Opensky+ recognizes it, connects to Kilo’s gateway, and starts with a free model that can see your screen — no credits needed to try it.
+
+## Why Opensky+ — what’s plus
+
+Everything upstream Opensky does, plus:
+
+- **Kilo built in.** A Kilo chip on the key screen, `kilo_pat_` auto-recognition, and the Kilo gateway (`https://ai-gateway.kilo.ai/api/v1`) wired in — no “Connect your own server” workaround. `KILO_API_KEY` works too.
+- **Free-first, labeled models.** Every free Kilo model that can see your screen and call tools is listed first and labeled **Free**, including $0 models with no `:free` tag; three free choices are suggested on the key screen. Paid models are marked as needing Kilo credits.
+- **KDE Plasma on Wayland support (Kubuntu included).** Screen sharing and remote interaction through KDE’s desktop portal, with KDE-specific setup guidance and a see-only mode if you leave remote interaction off. Upstream supports X11, Hyprland and GNOME Wayland; Opensky+ adds KDE.
+- **KDE Wallet is optional, never required.** If the system key store is locked or unavailable, valid keys still connect and are held **in memory for that session only** — never written to disk, never plain text. Paste each launch, set an environment variable, or unlock the wallet to save — your choice. This resilience applies to every API-key provider and your own server’s key, not just Kilo.
+- **Errors that say what actually happened.** A locked key store, a declined sharing dialog, or a portal that never answers now produces a named, retryable message with a timeout — setup never dead-ends on a silent “Not accepted.”
+- **Updates that keep the plus.** The updater points at this fork’s releases, so an upstream update can’t silently remove Kilo or KDE support. Linux downloads are built, tested and attached to each release by CI, with SHA-256 checksums.
+- **Newcomer-ready docs.** A three-step start, a KDE guide with troubleshooting, and all 74 translated guides linking to Opensky+ Linux downloads.
+
+No new telemetry, no weakened consent: Opensky+ keeps upstream’s ask-before-risky-actions rules and portal consent exactly as they are.
+
+|  | Upstream Opensky | Opensky+ (this fork) |
+| --- | --- | --- |
+| AI providers | ChatGPT, OpenAI, Google, OpenRouter, Vercel, DeepSeek, TrustedRouter, local, own server | All of those, **plus Kilo built in** |
+| Free start | Local model or your own key | **Free Kilo vision models, labeled, first** |
+| Linux desktops | X11, Hyprland, GNOME Wayland | Those, **plus KDE Plasma Wayland (Kubuntu)** |
+| Locked key store / KDE Wallet | Key is refused (“Not accepted”) | **Connects anyway, session-only key; wallet optional** |
+| Setup errors | Generic failure | **Named, retryable errors with timeouts** |
+| Updates | From upstream releases | **From this fork, so the pluses stay** |
+| Mac / Windows | Signed upstream downloads | Same upstream downloads (no Kilo there yet) |
+
+Opensky+ exists for people upstream doesn't reach yet: Kilo users, KDE/Kubuntu users, and anyone whose key store is locked. Everything else — the agent, the safety rules, the design — is upstream's work, credited and MIT-licensed. Bug reports about the pluses belong here; core Opensky bugs and feature ideas belong [upstream](https://github.com/saadkamal/opensky).
 
 To get a token: sign in at [app.kilo.ai](https://app.kilo.ai/profile), open your profile, create a **Personal Access Token** with the default `kilo-gateway:inference` scope, and copy it right away — Kilo shows it only once. Legacy Kilo tokens (long `eyJ…` strings) are not accepted; create a `kilo_pat_` token instead.
 
-The suggested first model, `nvidia/nemotron-3.5-super-vl:free`, is free and built for GUI screenshots, but NVIDIA’s free terms are trial use: sessions are logged and you should not submit personal or confidential data, so keep private windows closed. Every free Kilo model that can see your screen and call tools is listed first and labeled **Free** in **Settings → Your AI → More models** (Kilo's text-only free models are not listed, because they cannot see the screen). Paid Kilo models (Gemini, Claude and hundreds more) are in the same list and need Kilo credits. On Kubuntu/KDE, unlock KDE Wallet before setup so the token can be stored securely. If the key store is locked, Opensky+ still connects: the token is held in memory for that session only, never written to disk, and Settings reminds you to unlock the wallet and save it again to keep it. Setting `KILO_API_KEY` in the environment before launching also works.
+The suggested first model, `nvidia/nemotron-3.5-super-vl:free`, is free and built for GUI screenshots, but NVIDIA’s free terms are trial use: sessions are logged and you should not submit personal or confidential data, so keep private windows closed. Every free Kilo model that can see your screen and call tools is listed first and labeled **Free** in **Settings → Your AI → More models** (Kilo's text-only free models are not listed, because they cannot see the screen). Paid Kilo models (Gemini, Claude and hundreds more) are in the same list and need Kilo credits. **KDE Plasma on Wayland (including Kubuntu) is supported** through KDE’s desktop portal: in KDE’s dialog, pick a screen, allow remote interaction so Opensky+ can click and type, then press **Share** or **Allow** — see the [KDE guide](docs/linux.md#kde-plasma-on-wayland). **KDE Wallet is optional, never required.** If the key store is locked, Opensky+ still connects: the token is held in memory for that session only and never written to disk or saved as plain text. Paste it again each launch, set `KILO_API_KEY` in the environment before launching, or unlock the wallet and save it again to keep it between launches — whichever you prefer.
 
 Downloads and updates for Opensky+ come from [papabrosio/opensky-plus releases](https://github.com/papabrosio/opensky-plus/releases). The original Opensky, its downloads and its documentation live at [saadkamal/opensky](https://github.com/saadkamal/opensky); everything below is upstream’s README, with Kilo added where providers are listed.
 
-**Coming from Opensky?** Opensky+ is the same app, same screens, same commands — the only difference is one more choice when you pick your AI: **Kilo**. If you already use Kilo Code, your Kilo account now works here too, starting with a free model. If you don't use Kilo, nothing changes for you; every upstream option (ChatGPT, your own key, local AI) is still there.
+**Coming from Opensky?** Opensky+ is the same app, same screens, same commands, with the pluses above. If you already use Kilo Code, your Kilo account now works here too, starting with a free model. If you don't use Kilo, nothing is taken away; every upstream option (ChatGPT, your own key, local AI) is still there, and KDE users and locked-wallet users get a setup that actually finishes.
 
 **New here? Start in three steps:** 1) Download the Linux AppImage below and make it executable. 2) Create a free Kilo account and a `kilo_pat_` token as described above. 3) Open Opensky+, paste the token, and try “open Downloads.”
 
@@ -43,13 +78,13 @@ Downloads and updates for Opensky+ come from [papabrosio/opensky-plus releases](
 
 ## Download
 
-[Opensky+ 0.9.4 for Linux](https://github.com/papabrosio/opensky-plus/releases/tag/v0.9.4) · [SHA-256 checksums](https://github.com/papabrosio/opensky-plus/releases/download/v0.9.4/SHA256SUMS) · Mac/Windows below are upstream Opensky 0.9.2, without Kilo · [Build from source](#build-from-source)
+[Opensky+ 0.9.5 for Linux](https://github.com/papabrosio/opensky-plus/releases/tag/v0.9.5) · [SHA-256 checksums](https://github.com/papabrosio/opensky-plus/releases/download/v0.9.5/SHA256SUMS) · Mac/Windows below are upstream Opensky 0.9.2, without Kilo · [Build from source](#build-from-source)
 
 | Desktop               | Download                                                                                                                                                                                                                       | First launch                                                                                                             |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
 | macOS · Apple Silicon | [**Mac installer (.dmg)**](https://github.com/saadkamal/opensky/releases/download/v0.9.2/Opensky-0.9.2-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.2/Opensky-0.9.2-mac-arm64.zip)       | Open the DMG and drag Opensky to Applications.                                                                           |
 | Windows · x64         | [**Windows installer (.exe)**](https://github.com/saadkamal/opensky/releases/download/v0.9.2/Opensky-0.9.2-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.2/Opensky-0.9.2-win-x64.zip) | Run Setup. For the ZIP, extract the whole folder and open `Opensky.exe`.                                                 |
-| Linux · x64           | [**AppImage**](https://github.com/papabrosio/opensky-plus/releases/download/v0.9.4/Opensky-0.9.4-linux-x64.AppImage) · [tar.gz](https://github.com/papabrosio/opensky-plus/releases/download/v0.9.4/Opensky-0.9.4-linux-x64.tar.gz)        | Install the [desktop tools](docs/linux.md) and make the AppImage executable. For tar.gz, extract it and run `./opensky`. |
+| Linux · x64           | [**AppImage**](https://github.com/papabrosio/opensky-plus/releases/download/v0.9.5/Opensky-0.9.5-linux-x64.AppImage) · [tar.gz](https://github.com/papabrosio/opensky-plus/releases/download/v0.9.5/Opensky-0.9.5-linux-x64.tar.gz)        | Install the [desktop tools](docs/linux.md) and make the AppImage executable. For tar.gz, extract it and run `./opensky`. |
 
 **The Mac and Windows downloads are signed.** Apple also notarized the Mac app and disk image.
 
@@ -62,6 +97,8 @@ Downloads and updates for Opensky+ come from [papabrosio/opensky-plus releases](
 **Using Omarchy?** Follow the [Hyprland guide](docs/linux.md) to float the bar and bind shortcuts to show and stop it. Use one active display on Hyprland. X11 uses `xdotool`.
 
 **Using GNOME on Wayland?** [Set up the desktop portal](docs/linux.md#gnome-on-wayland). Approve GNOME’s permission dialog when it opens.
+
+**Using KDE Plasma on Wayland (Kubuntu)?** [Set up the KDE desktop portal](docs/linux.md#kde-plasma-on-wayland). In KDE’s dialog, pick a screen, allow remote interaction, then press **Share** or **Allow**. KDE Wallet is optional — a session-only key or `KILO_API_KEY` works without it.
 
 **Using niri or Sway?** Try the [experimental mode](docs/linux.md#niri-and-sway) for `scroll`, `screenshot`, `open` and `label` on one active display. Keyboard commands, voice and model requests are disabled.
 

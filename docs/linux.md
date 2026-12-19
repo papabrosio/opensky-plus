@@ -1,6 +1,6 @@
 # Linux and Omarchy
 
-The 0.9.2 Linux x64 downloads support **X11** and **Omarchy with Hyprland** on one active display. You can also use the [GNOME desktop portal on Wayland](#gnome-on-wayland) or try a limited local mode on [niri and Sway](#niri-and-sway). Run it as your regular user.
+The Linux x64 downloads support **X11** and **Omarchy with Hyprland** on one active display. On Wayland, you can use the desktop portal on [GNOME](#gnome-on-wayland) or [KDE Plasma, including Kubuntu](#kde-plasma-on-wayland) (KDE support is in Opensky+ 0.9.5 and later), or try a limited local mode on [niri and Sway](#niri-and-sway). Run it as your regular user. **KDE Wallet is optional** — see [KDE Plasma on Wayland](#kde-plasma-on-wayland) for the wallet-free ways to use an API key.
 
 ## 1. Install the desktop tools
 
@@ -19,7 +19,13 @@ yay -S --needed wlrctl
 sudo apt install python3-gi gir1.2-gst-plugins-base-1.0 gstreamer1.0-pipewire
 ```
 
-For the tray icon, your desktop needs a status notifier host. To save an API key, unlock Secret Service or KWallet.
+**On KDE Plasma with Wayland (Kubuntu)**, install the same portal dependencies plus KDE’s portal backend if your installation lacks them.
+
+```sh
+sudo apt install python3-gi gir1.2-gst-plugins-base-1.0 gstreamer1.0-pipewire xdg-desktop-portal-kde
+```
+
+For the tray icon, your desktop needs a status notifier host. Saving an API key uses Secret Service or KWallet **only if you want it saved** — a wallet is never required. With the wallet locked or absent, the key is held in memory for that session only and never written to disk as plain text: paste it again each launch, set the provider’s environment variable before launching (for Kilo, `KILO_API_KEY`), or unlock the wallet and save the key again to keep it.
 
 ## 2. Install Opensky
 
@@ -85,6 +91,33 @@ Opensky waits for GNOME to confirm the pointer position before clicking. Recordi
 **Typing in other languages.** GNOME can only press keys on your active keyboard layout. For other characters, Opensky pastes the text and then puts your clipboard back. If you copy something in the meantime, it keeps your new copy. If it can’t save what’s on the clipboard first, it doesn’t paste.
 
 **If Electron reports a sandbox error**, keep the sandbox enabled. Ask your system administrator to check the sandbox policy for your installation.
+
+## KDE Plasma on Wayland
+
+Opensky+ 0.9.5 and later support KDE Plasma on Wayland, including Kubuntu, through KDE’s desktop portal (`xdg-desktop-portal-kde`). It doesn’t need root, a shell extension or access to raw input devices. Download the Opensky+ Linux AppImage from the [Opensky+ releases](https://github.com/papabrosio/opensky-plus/releases) and install the KDE portal dependencies in step 1 first.
+
+1. Open the AppImage (make it executable first) or run `opensky` from the extracted archive.
+2. When setup reaches **Let Opensky help on screen**, press **Choose a screen**. Later, use **Settings → Access → Test everything** or run a command.
+3. In KDE’s dialog, pick the screen to share and allow **remote interaction** (control) so Opensky can click and type. If KDE offers to remember the choice, keeping it means you won’t be asked every time.
+4. Press **Share** or **Allow**. If something goes wrong, setup shows the actual error on the access screen — press **Choose a screen again** to retry, or **Not now** to carry on and turn it on later.
+
+**See-only is possible.** If you share the screen without allowing remote interaction, Opensky can see your screen, explain and point, but it can’t click or type. Share again later and allow remote interaction when you want it to act.
+
+**KDE Wallet is optional.** You do not need to create or unlock a wallet to use Opensky+. With the wallet locked, your API key is held in memory for that session only, is never written to disk, and is never saved as plain text. Choose whichever suits you:
+
+- paste the key again each launch (session only), or
+- set the provider’s environment variable before launching — for Kilo, `KILO_API_KEY=… ./Opensky-0.9.5-linux-x64.AppImage`, or
+- unlock KDE Wallet and save the key again, if you want Opensky+ to keep it between launches.
+
+**AppImage desktop file.** To launch Opensky+ from KDE’s application launcher or pin it to the taskbar, save a desktop file as in [step 4](#4-open-opensky-from-a-launcher), with `Exec` pointing at the full path to your AppImage. Keep the AppImage in a folder you can write to so it can update itself, and update the `Exec` path if you move or rename it. KDE may ask you to trust or allow launching a new desktop file the first time — that prompt is about the launcher entry, not screen sharing.
+
+### KDE troubleshooting
+
+- **The KDE dialog doesn’t appear.** Check you are in a Plasma Wayland session (not X11), that `xdg-desktop-portal-kde` and the step 1 dependencies are installed, and that no earlier sharing dialog is waiting behind another window. Quit Opensky+, relaunch it, and press **Choose a screen again** on the access screen. If it still doesn’t appear, the error shown on that screen is the one to report.
+- **Opensky can see but can’t click or type.** Remote interaction was left off in KDE’s dialog, so sharing is see-only. Share again and allow remote interaction/control, then press **Share** or **Allow**.
+- **KDE asks every time.** That is KDE’s permission choice, not an Opensky+ setting. If the dialog offers a remember option, keep it checked; Opensky+ stores the restore token KDE gives it so the dialog can be skipped next time. If KDE never offers to remember, or you declined earlier, expect the dialog on each new sharing session.
+- **It says the key store or wallet is locked.** That only affects saving the key, not using it. Paste the key to use it for this session, set `KILO_API_KEY` (or your provider’s variable) before launching, or unlock the wallet and save again — see above. Never work around it by saving the key in a plain-text file for Opensky+; it won’t read one.
+- **The AppImage won’t start from the launcher.** Run it from a terminal once to see the error, check the file is executable (`chmod +x`), and check the desktop file’s `Exec` path still points at the AppImage. Keep the sandbox enabled; don’t add `--no-sandbox` to fix a launch failure.
 
 ## niri and Sway
 

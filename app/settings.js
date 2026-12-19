@@ -104,13 +104,32 @@ function aiStatus() {
     return tr("On {computer}", { computer: here() });
   const saved = prefs.credentials[id];
   if (id === "custom") return prefs.customBaseUrl;
-  return saved?.env
-    ? tr("Key from {variable}", { variable: saved.env })
-    : saved?.session
+  if (saved?.env) return tr("Key from {variable}", { variable: saved.env });
+  if (saved?.session) {
+    // A wallet is optional: paste each launch, use the environment
+    // variable, or unlock the wallet and save again to keep the key.
+    const variable = {
+      openai: "OPENAI_API_KEY",
+      api: "OPENAI_API_KEY",
+      google: "GEMINI_API_KEY",
+      gemini: "GEMINI_API_KEY",
+      openrouter: "OPENROUTER_API_KEY",
+      routerlive: "OPENROUTER_API_KEY",
+      vercel: "AI_GATEWAY_API_KEY",
+      deepseek: "DEEPSEEK_API_KEY",
+      trustedrouter: "TRUSTEDROUTER_API_KEY",
+      kilo: "KILO_API_KEY",
+    }[id];
+    return variable
       ? tr(
-          "Key for this session only. Unlock the system key store, then save it again to keep it.",
+          "Key for this session only — no wallet needed. Paste it again next launch, set {variable} before launching, or unlock the wallet and save it again to keep it.",
+          { variable },
         )
-      : tr("Key saved on {computer}", { computer: here() });
+      : tr(
+          "Key for this session only — no wallet needed. Paste it again next launch, or unlock the wallet and save it again to keep it.",
+        );
+  }
+  return tr("Key saved on {computer}", { computer: here() });
 }
 // Where the sound goes. Only ChatGPT works both ways without a live
 // conversation, so only there it's a choice.

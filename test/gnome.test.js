@@ -6,6 +6,8 @@ const path = require("node:path");
 const {
   gnome,
   isGnomeWayland,
+  isKdeWayland,
+  portalDesktop,
   portalDisplay,
   portalSource,
 } = require("../app/gnome");
@@ -58,19 +60,63 @@ function helper(reply) {
   return { spawn, started, sent };
 }
 
-test("use the portal on GNOME Wayland only", () => {
+test("use the portal on GNOME and KDE Wayland only", () => {
   const wayland = { WAYLAND_DISPLAY: "wayland-0" };
   assert(isGnomeWayland({ ...wayland, XDG_CURRENT_DESKTOP: "ubuntu:GNOME" }));
   assert(!isGnomeWayland({ ...wayland, XDG_CURRENT_DESKTOP: "KDE" }));
+  assert(isKdeWayland({ ...wayland, XDG_CURRENT_DESKTOP: "KDE" }));
+  assert(!isKdeWayland({ XDG_CURRENT_DESKTOP: "KDE" }));
   assert(!isGnomeWayland({ XDG_CURRENT_DESKTOP: "GNOME" }));
-  assert(
-    !isGnomeWayland({
-      ...wayland,
-      XDG_CURRENT_DESKTOP: "GNOME",
-      HYPRLAND_INSTANCE_SIGNATURE: "x",
-    }),
+  for (const desktop of ["GNOME", "KDE"])
+    assert(
+      !portalDesktop({
+        ...wayland,
+        XDG_CURRENT_DESKTOP: desktop,
+        HYPRLAND_INSTANCE_SIGNATURE: "x",
+      }),
+    );
+  assert.equal(
+    portalDesktop({ ...wayland, XDG_CURRENT_DESKTOP: "XFCE" }),
+    false,
   );
-  assert(linux({ ...wayland, XDG_CURRENT_DESKTOP: "GNOME" }).gnome);
+  const gnomeDriver = linux({ ...wayland, XDG_CURRENT_DESKTOP: "GNOME" });
+  assert(gnomeDriver.gnome && !gnomeDriver.kde);
+  assert.equal(gnomeDriver.desktop, "gnome");
+  const kdeDriver = linux({ ...wayland, XDG_CURRENT_DESKTOP: "KDE" });
+  // The legacy gnome flag stays on so every portal path works on KDE.
+  assert(kdeDriver.gnome && kdeDriver.kde && kdeDriver.portal);
+  assert.equal(kdeDriver.desktop, "kde");
+  // KDE on X11 and Hyprland keep their own drivers.
+  assert(!linux({ XDG_CURRENT_DESKTOP: "KDE" }).gnome);
+  assert(
+    linux({
+      ...wayland,
+      XDG_CURRENT_DESKTOP: "KDE",
+      HYPRLAND_INSTANCE_SIGNATURE: "x",
+    }).hypr,
+  );
+});
+
+test("an unpositioned KDE stream matches a single display by size", () => {
+  const screen = {
+    id: 7,
+    bounds: { x: 0, y: 0, width: 1280, height: 720 },
+    scaleFactor: 1.5,
+  };
+  const stream = (width, height) => ({
+    positioned: false,
+    x: 0,
+    y: 0,
+    width,
+    height,
+    devices: 3,
+  });
+  assert.equal(portalDisplay([screen], stream(1280, 720)), screen);
+  // Physical pixels at 150% scaling, within rounding.
+  assert.equal(portalDisplay([screen], stream(1920, 1080)), screen);
+  assert.equal(portalDisplay([screen], stream(1921, 1079)), screen);
+  assert.equal(portalDisplay([screen], stream(800, 600)), null);
+  assert.equal(portalDisplay([], stream(1280, 720)), null);
 });
 
 test("recording on the secondary display never guesses a source", () => {
@@ -400,11 +446,23 @@ test("keep the reason when GNOME declines and disconnects at once", async () => 
   assert.deepEqual(ended, ["Screen sharing was declined."]);
 });
 
-test("setup explains the GNOME permission", () => {
-  const state = (has) => permissions("linux", {}, false, {}, () => has, true);
+test("setup explains the GNOME and KDE permissions", () => {
+  const state = (has, desktop = true) =>
+    permissions("linux", {}, false, {}, () => has, desktop);
   assert.equal(state(true).input, "test");
   assert.match(state(true).detail, /Allow Remote Interaction/);
   assert.equal(state(false).input, "help");
+  const kde = state(true, "kde");
+  assert.equal(kde.input, "test");
+  assert.equal(kde.screen, "test");
+  assert.match(kde.detail, /allow remote control in the KDE dialog/);
+  assert.match(kde.screenDetail, /KDE permission/);
+  assert.equal(state(false, "kde").input, "help");
+  assert.match(
+    permissions("linux", {}, false, { WAYLAND_DISPLAY: "w" }, () => true, false)
+      .detail,
+    /GNOME, KDE Plasma, Hyprland/,
+  );
 });
 
 // These rules decide when Opensky hands control back.
@@ -456,5 +514,240 @@ assert "A" not in portal.layout_keys("ir") and "س" in portal.layout_keys("ir")
   ]);
   if (ready.status !== 0) return t.skip("needs PyGObject and GStreamer");
   const result = spawnSync("/usr/bin/python3", ["-c", code, file]);
+  assert.equal(result.status, 0, String(result.stderr));
+});
+
+test("KDE sessions name KDE, pass the desktop to the helper and end clearly", async () => {
+  const fake = helper({});
+  const driver = gnome({ spawn: fake.spawn, desktop: "kde" });
+  assert(driver.gnome && driver.kde);
+  assert.equal(driver.desktop, "kde");
+  const ended = [];
+  driver.portal.ended = (message) => ended.push(message);
+  await driver.open();
+  assert.equal(fake.started[0].options.env.OPENSKY_PORTAL_DESKTOP, "kde");
+  fake.started[0].child.say({ event: "closed" });
+  assert.deepEqual(ended, ["KDE screen sharing ended."]);
+  await assert.rejects(driver.cursor(), /KDE screen sharing ended/);
+});
+
+test("a helper that never becomes ready times out and can be retried", async () => {
+  let boots = 0;
+  const fake = helper({
+    boot(child) {
+      if (++boots > 1) queueMicrotask(() => child.say({ event: "ready" }));
+    },
+  });
+  const driver = gnome({
+    spawn: fake.spawn,
+    desktop: "kde",
+    readyTimeout: 20,
+    startTimeout: 20,
+  });
+  await assert.rejects(driver.open(), /Timed out waiting for the KDE/);
+  assert.equal(fake.started[0].child.killed, "SIGTERM");
+  await driver.open();
+  assert(driver.ready());
+  assert.equal(fake.started.length, 2);
+  driver.close();
+});
+
+test("a dialog left unanswered times out, withdraws and can be retried", async () => {
+  let starts = 0;
+  const fake = helper({
+    start({ id }, child) {
+      if (++starts > 1)
+        child.say({ id, monitor: { x: 0, y: 0, width: 800, height: 600 } });
+      // The first dialog is never answered.
+    },
+  });
+  const driver = gnome({
+    spawn: fake.spawn,
+    desktop: "kde",
+    readyTimeout: 1000,
+    startTimeout: 20,
+  });
+  await assert.rejects(
+    driver.open(),
+    /Timed out waiting for KDE screen sharing approval/,
+  );
+  assert(fake.started[0].child.ended, "the dialog is withdrawn");
+  assert(!driver.ready());
+  await driver.open();
+  assert(driver.ready());
+  assert.equal(fake.started.length, 2);
+  driver.close();
+});
+
+test("a see-only KDE session can look but input says why it cannot act", async () => {
+  const pixels = Buffer.alloc(8);
+  const fake = helper({
+    start({ id }, child) {
+      child.say({
+        id,
+        monitor: {
+          positioned: false,
+          x: 0,
+          y: 0,
+          width: 800,
+          height: 600,
+          devices: 0,
+        },
+      });
+    },
+    frame({ id }, child) {
+      child.say({ id, width: 2, height: 1, bytes: 8 }, pixels);
+    },
+    pointer({ id }, child) {
+      child.say({ id, x: 0, y: 0, active: false });
+    },
+  });
+  const driver = gnome({ spawn: fake.spawn, desktop: "kde" });
+  await driver.open();
+  assert.equal((await driver.monitor()).devices, 0);
+  assert.deepEqual((await driver.screenshot()).image, pixels);
+  assert.deepEqual(await driver.cursor(), { x: 0, y: 0 });
+  assert.equal(driver.typing(), false);
+  for (const act of [
+    () => driver.move({ x: 1, y: 1 }),
+    () => driver.click({ x: 1, y: 1 }, "left", 1),
+    () => driver.scroll(100),
+    () => driver.press(["enter"]),
+    () => driver.type("hello"),
+    () => driver.paste(),
+    () => driver.typable("hello"),
+  ])
+    await assert.rejects(act(), /Remote interaction not allowed in the KDE/);
+  driver.close();
+});
+
+// The KDE fallbacks inside the Python helper, with a mocked gi so no desktop
+// session is needed.
+test("the helper survives KDE: no GNOME schema, no idle monitor, no cursor metadata", (t) => {
+  const code = `
+import os, runpy, sys
+from pathlib import Path
+from unittest.mock import Mock, patch
+os.environ["OPENSKY_PORTAL_DESKTOP"] = "kde"
+os.environ["XKB_DEFAULT_LAYOUT"] = "us"
+gi = Mock()
+with patch.dict("sys.modules", {"gi": gi, "gi.repository": gi.repository}):
+    portal = runpy.run_path(str(Path(sys.argv[1])))
+assert portal["DESKTOP"] == "kde" and portal["LABEL"] == "KDE"
+
+# No org.gnome.desktop.input-sources schema: never construct the settings.
+portal["Gio"].SettingsSchemaSource.get_default.return_value.lookup.return_value = None
+portal["Gio"].Settings.new.reset_mock()
+keyboard = portal["Keyboard"]()
+assert keyboard.settings is None
+portal["Gio"].Settings.new.assert_not_called()
+assert keyboard.text("a") is not None
+
+def desktop(**attrs):
+    d = object.__new__(portal["Desktop"])
+    d.desktop, d.label = "kde", "KDE"
+    d.stopping = False
+    d.cursor = d.target = None
+    d.cursor_metadata = False
+    d.origin, d.size, d.node = (0, 0), (800, 600), 1
+    d.observed = d.requested = 0
+    d.activity = portal["Activity"]()
+    d.notify = Mock()
+    for name, value in attrs.items():
+        setattr(d, name, value)
+    return d
+
+# No Mutter idle monitor: polling stops instead of crashing.
+d = desktop(bus=Mock())
+d.bus.call_sync.side_effect = RuntimeError("ServiceUnknown")
+assert d.poll() is False
+
+# See-only start: streams without devices still start, input refuses.
+d = desktop(session=None, pipeline=None, sample=None)
+d.bus = Mock()
+d.bus.signal_subscribe = Mock()
+steps = []
+d.request = lambda *args: steps.append(args)
+d.play = Mock()
+d.first_frame = lambda deadline, done, fail: done()
+done, fail = Mock(), Mock()
+portal["GLib"].timeout_add.reset_mock()
+d.start(None, done, fail)
+steps.pop()[5]({"session_handle": "/session"})
+steps.pop()[5]({})
+steps.pop()[5]({})
+steps.pop()[5]({"devices": 0, "streams": [(42, {"size": (800, 600)})]})
+monitor = done.call_args.args[0]["monitor"]
+assert monitor["devices"] == 0 and monitor["positioned"] is False
+assert portal["GLib"].timeout_add.call_count == 0, "no idle polling on KDE"
+for act in (
+    lambda: d.move({"x": 1, "y": 1}),
+    lambda: d.click({"x": 1, "y": 1, "button": "left", "count": 1}),
+    lambda: d.scroll({"steps": 1}),
+    lambda: d.press({"keys": [0xFF0D]}),
+    lambda: d.type({"text": "hi"}),
+    lambda: d.paste({}),
+):
+    try:
+        act()
+        raise AssertionError("see-only input went through")
+    except RuntimeError as error:
+        assert "Remote interaction not allowed in the KDE dialog" in str(error)
+assert d.typable({"text": "hi"}) == {"typable": False}
+assert d.pointer({}) == {"x": 0, "y": 0, "active": False}
+
+# No streams at all is a clear error naming KDE.
+d = desktop()
+d.bus = Mock(); d.bus.signal_subscribe = Mock()
+steps = []
+d.request = lambda *args: steps.append(args)
+d.start(None, Mock(), Mock())
+steps.pop()[5]({"session_handle": "/session"})
+steps.pop()[5]({})
+steps.pop()[5]({})
+try:
+    steps.pop()[5]({"devices": 3, "streams": []})
+    raise AssertionError("empty streams started")
+except RuntimeError as error:
+    assert "KDE dialog" in str(error)
+
+# Cursor modes: metadata if offered, else embedded, else hidden.
+d = desktop(bus=Mock())
+for available, expected in ((4, 4), (2, 2), (1, 1), (0, 0)):
+    d.bus.call_sync.return_value.unpack.return_value = (available,)
+    assert d.cursor_mode() == expected, available
+d.bus.call_sync.side_effect = RuntimeError("no properties")
+assert d.cursor_mode() == 4
+
+# No cursor metadata: a move is accepted after a short wait, the pointer
+# reports the target as inactive, and the planned click goes through.
+d = desktop(devices=3)
+now = [100.0]
+done, fail = Mock(), Mock()
+with patch("time.monotonic", side_effect=lambda: now[0]):
+    d.after_move({"x": 320, "y": 100}, done, fail)
+    check = portal["GLib"].timeout_add.call_args.args[1]
+    assert check() is True and not done.called
+    now[0] += 0.13
+    assert check() is False and done.called and not fail.called
+    assert d.pointer({}) == {"x": 320, "y": 100, "active": False}
+    d.notify.reset_mock()
+    d.click({"x": 320, "y": 100, "button": "left", "count": 1})
+    assert d.notify.call_count == 2
+    # A click somewhere Opensky never moved to is still refused.
+    try:
+        d.click({"x": 1, "y": 1, "button": "left", "count": 1})
+        raise AssertionError("unplanned click went through")
+    except RuntimeError:
+        pass
+print("kde helper ok")
+`;
+  const file = path.join(__dirname, "../app/gnome-portal.py");
+  const result = spawnSync(
+    process.platform === "win32" ? "python" : "python3",
+    ["-c", code, file],
+    { timeout: 10000 },
+  );
+  if (result.error?.code === "ENOENT") return t.skip("Python 3 is unavailable");
   assert.equal(result.status, 0, String(result.stderr));
 });

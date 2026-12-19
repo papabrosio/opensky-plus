@@ -25,7 +25,7 @@ Opensky can click and type in apps with your desktop permissions. A model can mi
 
 ## How keys are stored
 
-Keys are encrypted with the system key store (Electron `safeStorage`). If that store is locked or unavailable — including Electron's `basic_text` fallback, which is not real encryption — Opensky+ does not write the key to disk at all. The key is held in main-process memory for that session only, is forgotten when Opensky quits or when the service refuses it, and Settings labels it as session-only. Unlock the key store (for example KDE Wallet) and save the key again to keep it between launches.
+Keys are encrypted with the system key store (Electron `safeStorage`). A wallet is optional, never required: if that store is locked or unavailable — including Electron's `basic_text` fallback, which is not real encryption — Opensky+ does not write the key to disk at all, and never saves it as plain text. The key is held in main-process memory for that session only, is forgotten when Opensky quits or when the service refuses it, and Settings labels it as session-only. Paste it again each launch, set the provider’s environment variable before launching (for Kilo, `KILO_API_KEY`), or unlock the key store (for example KDE Wallet) and save the key again to keep it between launches.
 
 ## What leaves your computer?
 
@@ -172,6 +172,8 @@ The updater checks the file against the SHA-512 digest in the release metadata. 
 ## Linux permissions
 
 On GNOME with Wayland, Opensky uses the desktop portal. GNOME asks first and shows an indicator while sharing is on. Stop ends the sharing session, and only a new command or voice session starts another. If you let GNOME remember the choice, Opensky keeps a restore token in its settings folder, readable only by your user. To paste text your keyboard layout can’t type, Opensky briefly puts it on the clipboard, then restores what was there unless you copied something new.
+
+On KDE Plasma with Wayland, Opensky+ uses KDE’s desktop portal the same way: KDE asks first, you pick a screen, and remote interaction (clicking and typing) happens only if you allow it in KDE’s dialog — sharing without it is see-only. If you let KDE remember the choice, Opensky+ keeps the restore token KDE gives it in its settings folder, readable only by your user.
 
 On Hyprland, `grim` can capture a display without a portal prompt. Input tools run as the current user. Never start Opensky as root or disable the Chromium sandbox to fix a launch failure.
 

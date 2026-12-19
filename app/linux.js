@@ -1,7 +1,7 @@
 // Linux input is deliberately unprivileged. Never interpolate a prompt into a shell.
 const { execFile, spawn } = require("node:child_process");
 const { homedir } = require("node:os");
-const { gnome, isGnomeWayland } = require("./gnome");
+const { gnome, portalDesktop } = require("./gnome");
 const { normalizeShortcut } = require("./commands");
 const { waylandCommands, scrollSteps } = require("./wayland");
 
@@ -100,6 +100,17 @@ const apps = {
   notepad: ["gnome-text-editor"],
 };
 const gnomeApps = { ...apps, settings: ["gnome-control-center"] };
+// KDE's own apps where the generic names would miss. Files and browser keep
+// xdg-open, which follows the person's KDE defaults.
+const kdeApps = {
+  ...apps,
+  calculator: ["kcalc"],
+  calendar: ["korganizer"],
+  camera: ["kamera"],
+  settings: ["systemsettings"],
+  textedit: ["kate"],
+  notepad: ["kate"],
+};
 function launch(name, list = apps) {
   if (!Object.hasOwn(list, name)) throw Error("Unknown Linux application");
   const [bin, ...args] = list[name];
@@ -115,11 +126,12 @@ function launch(name, list = apps) {
   });
 }
 function linux(env = process.env, exec = run) {
-  if (isGnomeWayland(env)) {
-    const driver = gnome();
+  const desktop = portalDesktop(env);
+  if (desktop) {
+    const driver = gnome({ desktop });
     return {
       ...driver,
-      launch: (name) => launch(name, gnomeApps),
+      launch: (name) => launch(name, desktop === "kde" ? kdeApps : gnomeApps),
       async press(value) {
         const names = normalizeShortcut(value).split("+");
         chord(names.join("+"));
@@ -130,7 +142,9 @@ function linux(env = process.env, exec = run) {
   const hypr = Boolean(env.HYPRLAND_INSTANCE_SIGNATURE);
   function supported() {
     if (!hypr && env.WAYLAND_DISPLAY)
-      throw Error("Input requires GNOME, Hyprland or an X11 session.");
+      throw Error(
+        "Input requires GNOME, KDE Plasma, Hyprland or an X11 session.",
+      );
   }
   async function dispatch(expr) {
     const output = await exec("hyprctl", ["dispatch", expr]);

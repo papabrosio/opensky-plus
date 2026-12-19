@@ -619,6 +619,21 @@ const screens = {
       next.disabled = false;
     }
     function privacy() {
+      // The environment variable that can carry this service's key instead
+      // of the system key store, so a wallet is never required.
+      const variables = {
+        openai: "OPENAI_API_KEY",
+        api: "OPENAI_API_KEY",
+        google: "GEMINI_API_KEY",
+        gemini: "GEMINI_API_KEY",
+        openrouter: "OPENROUTER_API_KEY",
+        routerlive: "OPENROUTER_API_KEY",
+        vercel: "AI_GATEWAY_API_KEY",
+        deepseek: "DEEPSEEK_API_KEY",
+        trustedrouter: "TRUSTEDROUTER_API_KEY",
+        kilo: "KILO_API_KEY",
+      };
+      const variable = variables[service?.models[0].connection];
       note.replaceChildren(
         safe(
           service?.name === "Google"
@@ -639,9 +654,14 @@ const screens = {
         h(
           "p.tip",
           null,
-          tr(
-            "If the system key store is locked, the key is used for this session only and is not saved. Unlock it, then save the key again to keep it.",
-          ),
+          variable
+            ? tr(
+                "You don’t need a wallet. If the system key store is locked, the key is used for this session only and is not saved — paste it again next launch, set {variable} before launching, or unlock the wallet and save the key again to keep it. It is never saved as plain text.",
+                { variable },
+              )
+            : tr(
+                "You don’t need a wallet. If the system key store is locked, the key is used for this session only and is not saved — paste it again next launch, set the service’s environment variable before launching, or unlock the wallet and save the key again to keep it. It is never saved as plain text.",
+              ),
         ),
       );
     }
@@ -947,8 +967,14 @@ const screens = {
             "Let Opensky help on screen",
             mac()
               ? "macOS asks you to allow two things. Drag Opensky into each list and you’re done."
-              : "Your desktop asks once. Pick a screen, turn on remote interaction, then press Share.",
+              : prefs.kde
+                ? "KDE asks once. In KDE’s dialog, pick a screen, allow remote interaction so Opensky can click and type, then press Share or Allow."
+                : "Your desktop asks once. Pick a screen, turn on remote interaction, then press Share.",
           ];
+    // A failed attempt says what went wrong here, with a way to retry or
+    // carry on — it never quietly drops to the “later” screen.
+    const failed = trouble && trouble !== "later";
+    const retry = () => openAccess(fine(input) ? "scr" : "ctl");
     show(
       copy(tr(heading[0]), tr(heading[1]), true),
       h(
@@ -969,15 +995,46 @@ const screens = {
           tr("Off. Opensky can’t find things on your screen."),
         ),
       ),
+      failed &&
+        h(
+          "p.tip.warn",
+          { role: "alert" },
+          trouble === "failed"
+            ? tr(
+                "That didn’t work. Try again, or carry on and turn it on later.",
+              )
+            : tr(trouble),
+        ),
+      !all &&
+        prefs.kde &&
+        h(
+          "p.tip",
+          null,
+          tr(
+            "If you leave remote interaction off, Opensky can see your screen but can’t click or type. You can share again later to allow it.",
+          ),
+        ),
       all
         ? foot(primary(tr("Continue"), after))
         : trouble === "later"
-          ? foot(btn("sec", tr("Continue for now"), after))
+          ? foot(
+              link(
+                tr(mac() ? "Open System Settings" : "Choose a screen again"),
+                retry,
+              ),
+              primary(tr("Continue for now"), after),
+            )
           : foot(
               link(tr("Not now"), () => go("access", "later")),
               primary(
-                tr(mac() ? "Open System Settings" : "Choose a screen"),
-                () => openAccess(fine(input) ? "scr" : "ctl"),
+                tr(
+                  mac()
+                    ? "Open System Settings"
+                    : failed
+                      ? "Choose a screen again"
+                      : "Choose a screen",
+                ),
+                retry,
               ),
             ),
     );
@@ -1212,8 +1269,10 @@ async function openAccess(kind) {
     );
     if (mac()) await sky.invoke("setup", "helper", kind);
     else go("access");
-  } catch {
-    go("access", "later");
+  } catch (error) {
+    // Show the actual problem on the access screen, where “Not now” and
+    // choosing a screen again both stay available.
+    go("access", reason(error) || "failed");
   }
 }
 

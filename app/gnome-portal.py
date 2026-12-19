@@ -1,9 +1,11 @@
-"""GNOME Wayland screen and input through xdg-desktop-portal.
+"""GNOME and KDE Plasma Wayland screen and input through xdg-desktop-portal.
 
 Opensky starts this helper and talks to it over stdin and stdout. Each line is
 one JSON message. A reply with "bytes" is followed by that many raw bytes.
-GNOME asks the person before a session starts and shows an indicator while it is
-open. Nothing here needs root, a uinput device or a shell extension.
+The desktop asks the person before a session starts and shows an indicator
+while it is open. Nothing here needs root, a uinput device or a shell
+extension. OPENSKY_PORTAL_DESKTOP ("gnome" or "kde", set by Opensky itself)
+names the desktop in messages and picks the KDE fallbacks below.
 """
 
 import ctypes
@@ -25,7 +27,10 @@ CAST = "org.freedesktop.portal.ScreenCast"
 IDLE = "org.gnome.Mutter.IdleMonitor"
 KEYBOARD, POINTER = 1, 2
 MONITOR = 1
-CURSOR_METADATA = 4
+CURSOR_HIDDEN, CURSOR_EMBEDDED, CURSOR_METADATA = 1, 2, 4
+DESKTOP = os.environ.get("OPENSKY_PORTAL_DESKTOP")
+DESKTOP = DESKTOP if DESKTOP in ("gnome", "kde") else "gnome"
+LABEL = "KDE" if DESKTOP == "kde" else "GNOME"
 KEEP_UNTIL_REVOKED = 2
 BUTTONS = {"left": 0x110, "right": 0x111}
 CONTROL = {"\n": 0xFF0D, "\t": 0xFF09}
@@ -88,26 +93,60 @@ def layout_keys(layout, variant=""):
     return found
 
 
+def gnome_settings():
+    """The GNOME input-source settings, or None where they don't exist.
+
+    Gio.Settings.new aborts the whole process when its schema is not
+    installed, as on a plain KDE system, so look the schema up first and
+    never construct settings that aren't there.
+    """
+    try:
+        source = Gio.SettingsSchemaSource.get_default()
+        if source and source.lookup("org.gnome.desktop.input-sources", True):
+            return Gio.Settings.new("org.gnome.desktop.input-sources")
+    except Exception:
+        pass
+    return None
+
+
 class Keyboard:
-    """GNOME ignores a key that the active layout doesn't have, without an error."""
+    """The portal ignores a key the active layout doesn't have, silently."""
 
     def __init__(self):
-        self.settings = Gio.Settings.new("org.gnome.desktop.input-sources")
+        self.settings = gnome_settings()
         self.layouts = {}
 
     def layout(self, name):
         if name not in self.layouts:
-            self.layouts[name] = layout_keys(*name.split("+", 1))
+            try:
+                self.layouts[name] = layout_keys(*name.split("+", 1))
+            except Exception:
+                # No libxkbcommon: typing falls back to paste.
+                self.layouts[name] = {}
         return self.layouts[name]
 
+    def fallback(self):
+        """The layout XKB would pick, for desktops without GNOME settings."""
+        layout = os.environ.get("XKB_DEFAULT_LAYOUT", "us").split(",")[0]
+        variant = os.environ.get("XKB_DEFAULT_VARIANT", "").split(",")[0]
+        name = layout or "us"
+        return self.layout(name + "+" + variant if variant else name)
+
     def active(self):
-        # The most recently used source comes first. GNOME keeps it up to date.
-        sources = self.settings.get_value("mru-sources").unpack()
-        available = self.settings.get_value("sources").unpack()
-        sources = [s for s in sources if s in available] or available
-        kind, name = sources[0] if sources else ("xkb", "us")
-        # An input method such as Pinyin turns letters into something else.
-        return self.layout(name) if kind == "xkb" else {}
+        if self.settings is not None:
+            try:
+                # The most recently used source comes first. GNOME keeps
+                # it up to date.
+                sources = self.settings.get_value("mru-sources").unpack()
+                available = self.settings.get_value("sources").unpack()
+                sources = [s for s in sources if s in available] or available
+                kind, name = sources[0] if sources else ("xkb", "us")
+                # An input method such as Pinyin turns letters into
+                # something else.
+                return self.layout(name) if kind == "xkb" else {}
+            except Exception:
+                self.settings = None
+        return self.fallback()
 
     def text(self, value):
         """Return the keys for this text, or None if it has to be pasted."""
@@ -136,7 +175,7 @@ class Keyboard:
 class Activity:
     """Tell the person's input apart from ours.
 
-    GNOME reports how long ago any input arrived, including input we sent. If
+    Mutter reports how long ago any input arrived, including input we sent. If
     the newest input is later than our own, the person did it. Pointer movement
     is left to Opensky's distance check, so a bumped mouse doesn't count as a
     key press. The pointer position arrives with the next screen frame, so wait
@@ -181,7 +220,11 @@ class Desktop:
         self.bus = Gio.bus_get_sync(Gio.BusType.SESSION)
         self.activity = Activity()
         self.keyboard = Keyboard()
+        self.desktop = DESKTOP
+        self.label = LABEL
         self.session = self.pipeline = self.sample = None
+        self.devices = 0
+        self.cursor_metadata = False
         self.cursor = self.target = None
         self.observed = self.requested = 0
         self.count = 0
@@ -220,9 +263,14 @@ class Desktop:
                 except Exception as error:
                     fail(describe(error))
             elif code == 1:
-                fail("Screen sharing was declined. Try again and choose Share.")
+                fail(
+                    "Screen sharing was declined. Try again and choose Share."
+                    if self.label == "GNOME"
+                    else "Screen sharing was declined in KDE. Try again and "
+                    "allow sharing in the KDE dialog."
+                )
             else:
-                fail("GNOME closed the sharing request. Try again.")
+                fail("%s closed the sharing request. Try again." % self.label)
 
         subscription = self.bus.signal_subscribe(
             PORTAL,
@@ -244,9 +292,9 @@ class Desktop:
     def stop(self):
         """Close the session before exiting.
 
-        Exiting while GNOME is still setting a session up can leave it open and
-        use up the saved permission, so give it a moment to reply. No reply means
-        GNOME is asking the person. Withdraw the question.
+        Exiting while the desktop is still setting a session up can leave it
+        open and use up the saved permission, so give it a moment to reply.
+        No reply means it is asking the person. Withdraw the question.
         """
         if self.stopping:
             return
@@ -277,6 +325,35 @@ class Desktop:
         self.loop.quit()
         return False
 
+    def cursor_mode(self):
+        """The best cursor mode this portal offers, or 0 to not ask.
+
+        Metadata lets Opensky confirm the pointer really moved. A portal
+        that doesn't offer it can reject the whole request, so ask what is
+        available first and fall back to a cursor drawn into the frames,
+        then to no cursor. If the question itself fails, keep asking for
+        metadata as before.
+        """
+        try:
+            reply = self.bus.call_sync(
+                PORTAL,
+                PATH,
+                "org.freedesktop.DBus.Properties",
+                "Get",
+                V("(ss)", (CAST, "AvailableCursorModes")),
+                None,
+                0,
+                1000,
+                None,
+            )
+            available = reply.unpack()[0]
+        except Exception:
+            return CURSOR_METADATA
+        for mode in (CURSOR_METADATA, CURSOR_EMBEDDED, CURSOR_HIDDEN):
+            if available & mode:
+                return mode
+        return 0
+
     def start(self, restore, done, fail):
         def created(results):
             self.session = results["session_handle"]
@@ -306,16 +383,19 @@ class Desktop:
             )
 
         def devices(_results):
+            options = {
+                "types": V("u", MONITOR),
+                "multiple": V("b", False),
+            }
+            mode = self.cursor_mode()
+            if mode:
+                options["cursor_mode"] = V("u", mode)
             self.request(
                 CAST,
                 "SelectSources",
                 "(oa{sv})",
                 (self.session,),
-                {
-                    "types": V("u", MONITOR),
-                    "multiple": V("b", False),
-                    "cursor_mode": V("u", CURSOR_METADATA),
-                },
+                options,
                 sources,
                 fail,
             )
@@ -326,12 +406,21 @@ class Desktop:
             )
 
         def started(results):
-            if results.get("devices", 0) & 3 != 3 or not results.get("streams"):
+            streams = results.get("streams") or []
+            if not streams:
                 raise RuntimeError(
                     "Turn on “Allow Remote Interaction” and choose a display "
                     "when GNOME asks."
+                    if self.label == "GNOME"
+                    else "Choose a screen in the KDE dialog and try again."
                 )
-            self.node, properties = results["streams"][0]
+            # A screen without remote control is still worth having: Opensky
+            # can see, and input commands say why they can't act.
+            try:
+                self.devices = int(results.get("devices", 0)) & 3
+            except (TypeError, ValueError):
+                self.devices = 0
+            self.node, properties = streams[0]
             self.positioned = "position" in properties
             self.origin = properties.get("position", (0, 0))
             self.size = properties["size"]
@@ -341,7 +430,11 @@ class Desktop:
                 lambda: done({"monitor": self.monitor()}),
                 fail,
             )
-            GLib.timeout_add(40, self.poll)
+            # Only Mutter has the idle monitor poll() reads. On KDE,
+            # takeover detection is degraded: Opensky can't tell the
+            # person's keys from its own that way.
+            if self.desktop == "gnome":
+                GLib.timeout_add(40, self.poll)
 
         self.request(
             REMOTE,
@@ -360,6 +453,7 @@ class Desktop:
             "y": self.origin[1],
             "width": self.size[0],
             "height": self.size[1],
+            "devices": getattr(self, "devices", 0),
         }
 
     def play(self):
@@ -392,6 +486,7 @@ class Desktop:
             self.sample = sample
         meta = GstVideo.buffer_get_video_region_of_interest_meta_id(data, 0)
         if meta:
+            self.cursor_metadata = True
             self.observed = received
             caps = sample.get_caps().get_structure(0)
             # Frames use physical pixels. Input uses logical coordinates.
@@ -415,7 +510,7 @@ class Desktop:
             if self.sample:
                 done()
             elif time.monotonic() > deadline:
-                fail("GNOME didn't send a screen image. Try again.")
+                fail("%s didn't send a screen image. Try again." % self.label)
             else:
                 return True
             return False
@@ -437,7 +532,12 @@ class Desktop:
         return reply.unpack()[0] / 1000
 
     def poll(self):
-        idle = self.idle()
+        try:
+            idle = self.idle()
+        except Exception:
+            # No Mutter idle monitor (KDE) or it went away. Stop asking;
+            # activity detection is degraded, not fatal.
+            return False
         self.activity.update(time.monotonic(), idle)
         return True
 
@@ -453,13 +553,26 @@ class Desktop:
 
     # Commands
 
+    def require(self, device):
+        # Sessions that reported no devices count as fully allowed; only a
+        # session that reported a subset is see-only.
+        if not getattr(self, "devices", KEYBOARD | POINTER) & device:
+            raise RuntimeError(
+                "Remote interaction not allowed in the %s dialog, so "
+                "Opensky can only see the screen. Stop sharing and try "
+                "again, allowing remote control."
+                % getattr(self, "label", LABEL)
+            )
+
     def frame(self, _message):
         caps = self.sample.get_caps().get_structure(0)
         width, height = caps.get_value("width"), caps.get_value("height")
         data = self.sample.get_buffer()
         payload = data.extract_dup(0, data.get_size())
         if len(payload) < width * height * 4 or len(payload) % height:
-            raise RuntimeError("Invalid GNOME screen frame.")
+            raise RuntimeError(
+                "Invalid %s screen frame." % getattr(self, "label", LABEL)
+            )
         stride = len(payload) // height
         if stride != width * 4:
             payload = b"".join(
@@ -469,11 +582,17 @@ class Desktop:
 
     def pointer(self, _message):
         now = time.monotonic()
-        point = self.cursor or self.origin
+        # Without cursor metadata the last place Opensky sent the pointer
+        # is the best answer there is, and the person can't be told apart
+        # from Opensky, so never claim they are active.
+        point = self.cursor or getattr(self, "target", None) or self.origin
+        known = getattr(self, "desktop", DESKTOP) == "gnome" or getattr(
+            self, "cursor_metadata", False
+        )
         return {
             "x": round(point[0]),
             "y": round(point[1]),
-            "active": self.activity.active(now),
+            "active": bool(known and self.activity.active(now)),
         }
 
     def settle(self, message):
@@ -481,6 +600,7 @@ class Desktop:
         self.activity.settle(time.monotonic(), 0 if message.get("reviewed") else 0.3)
 
     def move(self, message):
+        self.require(POINTER)
         x, y = message["x"], message["y"]
         self.target = (x, y)
         self.notify(
@@ -493,11 +613,21 @@ class Desktop:
         self.requested = time.monotonic()
 
     def confirmed(self, target):
-        return (
-            not self.stopping
-            and self.cursor is not None
+        if self.stopping:
+            return False
+        if (
+            self.cursor is not None
             and self.observed > self.requested
             and tuple(round(value) for value in self.cursor) == target
+        ):
+            return True
+        # KDE may never send cursor metadata. Once after_move has waited
+        # and none arrived, the last target Opensky itself sent is all the
+        # confirmation there is; a click there is still the planned one.
+        return (
+            getattr(self, "desktop", DESKTOP) == "kde"
+            and not getattr(self, "cursor_metadata", False)
+            and getattr(self, "target", None) == target
         )
 
     def after_move(self, message, done, fail):
@@ -508,11 +638,25 @@ class Desktop:
         def check():
             if self.stopping:
                 return False
+            now = time.monotonic()
+            # On KDE with no cursor metadata so far, give metadata a short
+            # chance to arrive, then accept the move. If metadata has been
+            # seen, confirmation stays as strict as on GNOME.
+            waiting_for_metadata = (
+                getattr(self, "desktop", DESKTOP) == "kde"
+                and not getattr(self, "cursor_metadata", False)
+                and now < self.requested + 0.12
+            )
+            if waiting_for_metadata:
+                return True
             if self.confirmed(target):
                 done()
                 return False
-            if time.monotonic() >= deadline:
-                fail("Paused. GNOME could not confirm the pointer position.")
+            if now >= deadline:
+                fail(
+                    "Paused. %s could not confirm the pointer position."
+                    % getattr(self, "label", LABEL)
+                )
                 return False
             return True
 
@@ -520,6 +664,7 @@ class Desktop:
         GLib.timeout_add(8, check)
 
     def click(self, message):
+        self.require(POINTER)
         if not self.confirmed((message["x"], message["y"])):
             raise RuntimeError("Paused. The pointer moved off target.")
         button = BUTTONS[message["button"]]
@@ -528,6 +673,7 @@ class Desktop:
                 self.notify("NotifyPointerButton", "(oa{sv}iu)", button, state)
 
     def scroll(self, message):
+        self.require(POINTER)
         self.notify(
             "NotifyPointerAxisDiscrete", "(oa{sv}ui)", 0, int(message["steps"])
         )
@@ -541,6 +687,7 @@ class Desktop:
         )
 
     def press(self, message):
+        self.require(KEYBOARD)
         self.chord(
             [
                 self.keyboard.shortcut(key) if isinstance(key, str) else (key, False)
@@ -559,9 +706,12 @@ class Desktop:
                 self.key(code, 0, position)
 
     def typable(self, message):
+        if not getattr(self, "devices", KEYBOARD | POINTER) & KEYBOARD:
+            return {"typable": False}
         return {"typable": self.keyboard.text(message["text"]) is not None}
 
     def type(self, message):
+        self.require(KEYBOARD)
         codes = self.keyboard.text(message["text"])
         if codes is None:
             raise ValueError("The active keyboard layout can't type this text.")
@@ -570,6 +720,7 @@ class Desktop:
             self.key(code, 0)
 
     def paste(self, _message):
+        self.require(KEYBOARD)
         # Terminals don't paste with Ctrl + V. This works in both.
         self.chord([(SHIFT, False), (INSERT, False)])
 
@@ -655,7 +806,8 @@ def main():
     GLib.io_add_watch(
         0, GLib.PRIORITY_DEFAULT, GLib.IOCondition.IN | GLib.IOCondition.HUP, read
     )
-    # Until this arrives, nothing has contacted GNOME and it's safe to kill us.
+    # Until this arrives, nothing has contacted the desktop and it's safe
+    # to kill us.
     emit({"event": "ready"})
     loop.run()
     if desktop.pipeline:

@@ -301,11 +301,16 @@ function problem(message) {
   );
 }
 const primary = () => screen.getPrimaryDisplay();
-// On GNOME the person picks which display to share.
+// On GNOME and KDE the person picks which display to share.
 const shared = () => {
   if (!driver.gnome) return primary();
   const display = portalDisplay(screen.getAllDisplays(), driver.portal.bounds);
-  if (!display) throw Error("Can't verify the display selected in GNOME.");
+  if (!display)
+    throw Error(
+      driver.kde
+        ? "Can't verify the display selected in KDE."
+        : "Can't verify the display selected in GNOME.",
+    );
   return display;
 };
 const apiKey = () => readKey(provider(), config, safeStorage, providerEnv);
@@ -450,7 +455,7 @@ const permissionState = () =>
     driver.hypr,
     undefined,
     undefined,
-    driver.gnome,
+    driver.desktop || false,
   );
 const login = new Login({ app });
 const updates = new Updates({
@@ -623,6 +628,7 @@ function settings() {
     platform: process.platform,
     hypr: !!driver.hypr,
     gnome: !!driver.gnome,
+    kde: !!driver.kde,
     permissions: permissionState(),
   };
 }
@@ -2330,7 +2336,12 @@ else
     locale = language(app.getPreferredSystemLanguages()[0] || app.getLocale());
     configPath = path.join(app.getPath("userData"), "preferences.json");
     if (driver.gnome) {
-      const file = path.join(app.getPath("userData"), "gnome-session");
+      // Each desktop's portal issues its own restore token, so keep them
+      // apart. The GNOME name is the one existing installs already have.
+      const file = path.join(
+        app.getPath("userData"),
+        driver.kde ? "kde-session" : "gnome-session",
+      );
       driver.portal.token = {
         load: () => {
           try {

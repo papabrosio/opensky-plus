@@ -18,7 +18,8 @@ function permissions(
   hypr,
   env = process.env,
   has = available,
-  gnome = false,
+  // false, "gnome" or "kde". True is the old GNOME-only spelling.
+  portalDesktop = false,
 ) {
   if (platform === "darwin") {
     const mic = system.getMediaAccessStatus("microphone");
@@ -44,16 +45,22 @@ function permissions(
       mic: "test",
       detail: "Standard apps only. Windows protects elevated windows.",
     };
-  if (gnome) {
+  const desktop = portalDesktop === true ? "gnome" : portalDesktop;
+  if (desktop === "gnome" || desktop === "kde") {
     const python = has("python3");
+    const kde = desktop === "kde";
     return {
       input: python ? "test" : "help",
       screen: python ? "test" : "help",
       mic: "test",
-      detail: python
-        ? "Choose a display and turn on “Allow Remote Interaction”."
-        : "Install python3 and recheck.",
-      screenDetail: "Uses the same GNOME permission as desktop control.",
+      detail: !python
+        ? "Install python3 and recheck."
+        : kde
+          ? "Choose a screen and allow remote control in the KDE dialog."
+          : "Choose a display and turn on “Allow Remote Interaction”.",
+      screenDetail: kde
+        ? "Uses the same KDE permission as desktop control."
+        : "Uses the same GNOME permission as desktop control.",
     };
   }
   const missing = (hypr ? ["hyprctl", "wtype", "wlrctl"] : ["xdotool"]).filter(
@@ -65,7 +72,7 @@ function permissions(
     screen: hypr && !has("grim") ? "help" : "test",
     mic: "test",
     detail: unsupported
-      ? "Use GNOME, Hyprland or an X11 session."
+      ? "Use GNOME, KDE Plasma, Hyprland or an X11 session."
       : missing.length
         ? "Install " + missing.join(", ") + " and recheck."
         : hypr

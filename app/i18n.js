@@ -74,10 +74,14 @@ const korean = {
   "Not accepted": "승인되지 않음",
   Free: "무료",
   "Key store locked": "키 저장소 잠김",
-  "Key for this session only. Unlock the system key store, then save it again to keep it.":
-    "이 세션에서만 사용하는 키입니다. 시스템 키 저장소를 잠금 해제한 뒤 다시 저장하면 보관됩니다.",
-  "If the system key store is locked, the key is used for this session only and is not saved. Unlock it, then save the key again to keep it.":
-    "시스템 키 저장소가 잠겨 있으면 키는 이 세션에서만 사용되고 저장되지 않습니다. 잠금을 해제한 뒤 키를 다시 저장하면 보관됩니다.",
+  "Key for this session only — no wallet needed. Paste it again next launch, set {variable} before launching, or unlock the wallet and save it again to keep it.":
+    "이 세션에서만 사용하는 키입니다. 지갑은 필요 없습니다. 다음 실행 때 다시 붙여넣거나, 실행 전에 {variable}을(를) 설정하거나, 지갑 잠금을 해제한 뒤 다시 저장해 보관하세요.",
+  "Key for this session only — no wallet needed. Paste it again next launch, or unlock the wallet and save it again to keep it.":
+    "이 세션에서만 사용하는 키입니다. 지갑은 필요 없습니다. 다음 실행 때 다시 붙여넣거나, 지갑 잠금을 해제한 뒤 다시 저장해 보관하세요.",
+  "You don’t need a wallet. If the system key store is locked, the key is used for this session only and is not saved — paste it again next launch, set {variable} before launching, or unlock the wallet and save the key again to keep it. It is never saved as plain text.":
+    "지갑은 필요 없습니다. 시스템 키 저장소가 잠겨 있으면 키는 이 세션에서만 사용되고 저장되지 않습니다. 다음 실행 때 다시 붙여넣거나, 실행 전에 {variable}을(를) 설정하거나, 지갑 잠금을 해제한 뒤 키를 다시 저장해 보관하세요. 키는 평문으로 저장되지 않습니다.",
+  "You don’t need a wallet. If the system key store is locked, the key is used for this session only and is not saved — paste it again next launch, set the service’s environment variable before launching, or unlock the wallet and save the key again to keep it. It is never saved as plain text.":
+    "지갑은 필요 없습니다. 시스템 키 저장소가 잠겨 있으면 키는 이 세션에서만 사용되고 저장되지 않습니다. 다음 실행 때 다시 붙여넣거나, 실행 전에 서비스의 환경 변수를 설정하거나, 지갑 잠금을 해제한 뒤 키를 다시 저장해 보관하세요. 키는 평문으로 저장되지 않습니다.",
   "Free, smaller and quicker, and sees your screen. NVIDIA logs free sessions for trial use.":
     "무료이고 더 작고 빠르며 화면을 볼 수 있습니다. NVIDIA는 체험용 무료 세션을 기록합니다.",
   "Free. Kilo picks a free model that can see your screen; which one can change.":
@@ -123,6 +127,9 @@ const korean = {
   "Continue for now": "일단 계속",
   "Open System Settings": "시스템 설정 열기",
   "Choose a screen": "화면 선택",
+  "Choose a screen again": "화면 다시 선택",
+  "That didn’t work. Try again, or carry on and turn it on later.":
+    "작동하지 않았습니다. 다시 시도하거나, 계속 진행한 뒤 나중에 켜세요.",
   "Open it from the tray": "트레이에서 열기",
   "Other apps already use the usual shortcuts. You can choose your own keys in Settings.":
     "일반적인 단축키는 다른 앱에서 이미 사용 중입니다. 설정에서 원하는 키를 선택할 수 있습니다.",
@@ -326,6 +333,10 @@ const korean = {
     "macOS에서 두 가지를 허용해야 합니다. 각 목록에 Opensky를 끌어다 놓으면 끝입니다.",
   "Your desktop asks once. Pick a screen, turn on remote interaction, then press Share.":
     "데스크톱에서 한 번 묻습니다. 화면을 선택하고 원격 상호작용을 켠 뒤 공유를 누르세요.",
+  "KDE asks once. In KDE’s dialog, pick a screen, allow remote interaction so Opensky can click and type, then press Share or Allow.":
+    "KDE에서 한 번 묻습니다. KDE 대화상자에서 화면을 선택하고, Opensky가 클릭하고 입력할 수 있도록 원격 상호작용을 허용한 뒤 Share 또는 Allow를 누르세요.",
+  "If you leave remote interaction off, Opensky can see your screen but can’t click or type. You can share again later to allow it.":
+    "원격 상호작용을 끈 채로 두면 Opensky가 화면을 볼 수는 있지만 클릭하거나 입력할 수는 없습니다. 나중에 다시 공유해 허용할 수 있습니다.",
   "This one happens on your real computer, and it’s easy to undo.":
     "실제 컴퓨터에서 실행되며 쉽게 되돌릴 수 있습니다.",
   "Ask to switch it back whenever you like.":
@@ -692,12 +703,16 @@ const korean = {
     "클릭과 입력을 사용하려면 손쉬운 사용 권한을 허용하세요.",
   "Standard apps only. Windows protects elevated windows.":
     "일반 앱만 제어할 수 있습니다. 관리자 권한으로 실행되는 창은 Windows가 보호합니다.",
-  "Use GNOME, Hyprland or an X11 session.":
-    "GNOME, Hyprland 또는 X11 세션을 사용하세요.",
   "Choose a display and turn on “Allow Remote Interaction”.":
     "디스플레이를 선택하고 원격 상호작용을 허용하세요.",
   "Uses the same GNOME permission as desktop control.":
     "데스크톱 제어와 같은 GNOME 권한을 사용합니다.",
+  "Choose a screen and allow remote control in the KDE dialog.":
+    "화면을 선택하고 KDE 대화상자에서 원격 제어를 허용하세요.",
+  "Uses the same KDE permission as desktop control.":
+    "데스크톱 제어와 같은 KDE 권한을 사용합니다.",
+  "Use GNOME, KDE Plasma, Hyprland or an X11 session.":
+    "GNOME, KDE Plasma, Hyprland 또는 X11 세션을 사용하세요.",
   "Hyprland tools found. Use one display.":
     "Hyprland 도구가 준비됐습니다. 디스플레이를 하나만 사용하세요.",
   "X11 input via xdotool.": "xdotool을 통해 X11 입력을 제어합니다.",
@@ -846,10 +861,14 @@ const simplifiedChinese = {
   "Not accepted": "未被接受",
   Free: "免费",
   "Key store locked": "密钥库已锁定",
-  "Key for this session only. Unlock the system key store, then save it again to keep it.":
-    "密钥仅用于本次会话。解锁系统密钥库后重新保存即可保留。",
-  "If the system key store is locked, the key is used for this session only and is not saved. Unlock it, then save the key again to keep it.":
-    "如果系统密钥库已锁定，密钥仅用于本次会话且不会保存。解锁后重新保存密钥即可保留。",
+  "Key for this session only — no wallet needed. Paste it again next launch, set {variable} before launching, or unlock the wallet and save it again to keep it.":
+    "密钥仅用于本次会话——不需要钱包。下次启动时重新粘贴，或在启动前设置 {variable}，或解锁钱包后重新保存即可保留。",
+  "Key for this session only — no wallet needed. Paste it again next launch, or unlock the wallet and save it again to keep it.":
+    "密钥仅用于本次会话——不需要钱包。下次启动时重新粘贴，或解锁钱包后重新保存即可保留。",
+  "You don’t need a wallet. If the system key store is locked, the key is used for this session only and is not saved — paste it again next launch, set {variable} before launching, or unlock the wallet and save the key again to keep it. It is never saved as plain text.":
+    "不需要钱包。如果系统密钥库已锁定，密钥仅用于本次会话且不会保存——下次启动时重新粘贴，或在启动前设置 {variable}，或解锁钱包后重新保存密钥即可保留。密钥绝不会以明文保存。",
+  "You don’t need a wallet. If the system key store is locked, the key is used for this session only and is not saved — paste it again next launch, set the service’s environment variable before launching, or unlock the wallet and save the key again to keep it. It is never saved as plain text.":
+    "不需要钱包。如果系统密钥库已锁定，密钥仅用于本次会话且不会保存——下次启动时重新粘贴，或在启动前设置该服务的环境变量，或解锁钱包后重新保存密钥即可保留。密钥绝不会以明文保存。",
   "Free, smaller and quicker, and sees your screen. NVIDIA logs free sessions for trial use.":
     "免费、更小更快，并能看到你的屏幕。NVIDIA 会记录免费试用会话。",
   "Free. Kilo picks a free model that can see your screen; which one can change.":
@@ -895,6 +914,9 @@ const simplifiedChinese = {
   "Continue for now": "暂时继续",
   "Open System Settings": "打开系统设置",
   "Choose a screen": "选择屏幕",
+  "Choose a screen again": "重新选择屏幕",
+  "That didn’t work. Try again, or carry on and turn it on later.":
+    "没有成功。请重试，或先继续，稍后再开启。",
   "Open it from the tray": "从托盘打开",
   "Other apps already use the usual shortcuts. You can choose your own keys in Settings.":
     "常用的快捷键已被其他应用占用。你可以在设置中自选按键。",
@@ -1088,6 +1110,10 @@ const simplifiedChinese = {
     "macOS 需要你允许两项权限。将 Opensky 拖入每个列表即可。",
   "Your desktop asks once. Pick a screen, turn on remote interaction, then press Share.":
     "桌面只会询问一次。选择屏幕，打开远程交互，然后按“共享”。",
+  "KDE asks once. In KDE’s dialog, pick a screen, allow remote interaction so Opensky can click and type, then press Share or Allow.":
+    "KDE 只会询问一次。在 KDE 对话框中选择屏幕，允许远程交互以便 Opensky 点击和输入，然后按 Share 或 Allow。",
+  "If you leave remote interaction off, Opensky can see your screen but can’t click or type. You can share again later to allow it.":
+    "如果不开启远程交互，Opensky 可以看到你的屏幕，但不能点击或输入。你可以稍后重新共享以允许它。",
   "This one happens on your real computer, and it’s easy to undo.":
     "这会在你的电脑上真实执行，也很容易撤销。",
   "Ask to switch it back whenever you like.": "随时可以让它切换回来。",
@@ -1430,6 +1456,12 @@ const simplifiedChinese = {
 
   "Allow Accessibility to click and type.":
     "请授予“辅助功能”权限，以便点击和输入。",
+  "Choose a screen and allow remote control in the KDE dialog.":
+    "选择屏幕，并在 KDE 对话框中允许远程控制。",
+  "Uses the same KDE permission as desktop control.":
+    "使用与桌面控制相同的 KDE 权限。",
+  "Use GNOME, KDE Plasma, Hyprland or an X11 session.":
+    "请使用 GNOME、KDE Plasma、Hyprland 或 X11 会话。",
   "Standard apps only. Windows protects elevated windows.":
     "Windows 会保护管理员窗口，仅可控制普通应用。",
 
@@ -1641,10 +1673,14 @@ const traditionalChinese = {
   "Not accepted": "未被接受",
   Free: "免費",
   "Key store locked": "金鑰庫已鎖定",
-  "Key for this session only. Unlock the system key store, then save it again to keep it.":
-    "金鑰僅用於本次工作階段。解鎖系統金鑰庫後重新儲存即可保留。",
-  "If the system key store is locked, the key is used for this session only and is not saved. Unlock it, then save the key again to keep it.":
-    "如果系統金鑰庫已鎖定，金鑰僅用於本次工作階段且不會儲存。解鎖後重新儲存金鑰即可保留。",
+  "Key for this session only — no wallet needed. Paste it again next launch, set {variable} before launching, or unlock the wallet and save it again to keep it.":
+    "金鑰僅用於本次工作階段——不需要錢包。下次啟動時重新貼上，或在啟動前設定 {variable}，或解鎖錢包後重新儲存即可保留。",
+  "Key for this session only — no wallet needed. Paste it again next launch, or unlock the wallet and save it again to keep it.":
+    "金鑰僅用於本次工作階段——不需要錢包。下次啟動時重新貼上，或解鎖錢包後重新儲存即可保留。",
+  "You don’t need a wallet. If the system key store is locked, the key is used for this session only and is not saved — paste it again next launch, set {variable} before launching, or unlock the wallet and save the key again to keep it. It is never saved as plain text.":
+    "不需要錢包。如果系統金鑰庫已鎖定，金鑰僅用於本次工作階段且不會儲存——下次啟動時重新貼上，或在啟動前設定 {variable}，或解鎖錢包後重新儲存金鑰即可保留。金鑰絕不會以明文儲存。",
+  "You don’t need a wallet. If the system key store is locked, the key is used for this session only and is not saved — paste it again next launch, set the service’s environment variable before launching, or unlock the wallet and save the key again to keep it. It is never saved as plain text.":
+    "不需要錢包。如果系統金鑰庫已鎖定，金鑰僅用於本次工作階段且不會儲存——下次啟動時重新貼上，或在啟動前設定該服務的環境變數，或解鎖錢包後重新儲存金鑰即可保留。金鑰絕不會以明文儲存。",
   "Free, smaller and quicker, and sees your screen. NVIDIA logs free sessions for trial use.":
     "免費、更小更快，並能看到你的螢幕。NVIDIA 會記錄免費試用工作階段。",
   "Free. Kilo picks a free model that can see your screen; which one can change.":
@@ -1690,6 +1726,9 @@ const traditionalChinese = {
   "Continue for now": "暫時繼續",
   "Open System Settings": "開啟系統設定",
   "Choose a screen": "選擇螢幕",
+  "Choose a screen again": "重新選擇螢幕",
+  "That didn’t work. Try again, or carry on and turn it on later.":
+    "沒有成功。請重試，或先繼續，稍後再開啟。",
   "Open it from the tray": "從系統匣開啟",
   "Other apps already use the usual shortcuts. You can choose your own keys in Settings.":
     "常用的快速鍵已被其他應用程式佔用。你可以在設定中自選按鍵。",
@@ -1883,6 +1922,10 @@ const traditionalChinese = {
     "macOS 需要你允許兩項權限。將 Opensky 拖入每個列表即可。",
   "Your desktop asks once. Pick a screen, turn on remote interaction, then press Share.":
     "桌面只會詢問一次。選擇螢幕，開啟遠端互動，然後按「分享」。",
+  "KDE asks once. In KDE’s dialog, pick a screen, allow remote interaction so Opensky can click and type, then press Share or Allow.":
+    "KDE 只會詢問一次。在 KDE 對話框中選擇螢幕，允許遠端互動以便 Opensky 點擊和輸入，然後按 Share 或 Allow。",
+  "If you leave remote interaction off, Opensky can see your screen but can’t click or type. You can share again later to allow it.":
+    "如果不開啟遠端互動，Opensky 可以看到你的螢幕，但不能點擊或輸入。你可以稍後重新分享以允許它。",
   "This one happens on your real computer, and it’s easy to undo.":
     "這會在你的電腦上真實執行，也很容易還原。",
   "Ask to switch it back whenever you like.": "隨時可以讓它切換回來。",
@@ -2226,6 +2269,12 @@ const traditionalChinese = {
 
   "Allow Accessibility to click and type.":
     "請授予「輔助使用」權限，以便點按和輸入。",
+  "Choose a screen and allow remote control in the KDE dialog.":
+    "選擇螢幕，並在 KDE 對話框中允許遠端控制。",
+  "Uses the same KDE permission as desktop control.":
+    "使用與桌面控制相同的 KDE 權限。",
+  "Use GNOME, KDE Plasma, Hyprland or an X11 session.":
+    "請使用 GNOME、KDE Plasma、Hyprland 或 X11 工作階段。",
   "Standard apps only. Windows protects elevated windows.":
     "Windows 會保護系統管理員視窗，只能控制一般應用程式。",
 
