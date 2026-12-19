@@ -25,9 +25,9 @@ jobs:
       - run: npx prettier --check app scripts test "design/*.html" "design/*.json" package.json
       - run: node --test --test-timeout=120000
       - run: xvfb-run -a npm run smoke
-      - name: Package AppImage and portable archive
+      - name: Package deb, AppImage and portable archive
         run: npm run dist:linux
-      - name: Check both files and the updater manifest
+      - name: Check the files and the updater manifest
         run: |
           version=$(node -p 'require("./package.json").version')
           image="Opensky-$version-linux-x64.AppImage"
@@ -38,6 +38,11 @@ jobs:
           grep '/resources/app.asar$' "$RUNNER_TEMP/files"
           grep -F "url: $image" dist/latest-linux.yml
           grep -F "sha512: $(openssl dgst -sha512 -binary "dist/$image" | openssl base64 -A)" dist/latest-linux.yml
+          deb="Opensky-$version-linux-x64.deb"
+          test -f "dist/$deb"
+          dpkg-deb --field "dist/$deb" Package | grep -Fx opensky-plus
+          dpkg-deb --contents "dist/$deb" | grep -E 'usr/share/applications/.*\.desktop$'
+          dpkg-deb --contents "dist/$deb" | grep -E 'opt/Opensky/opensky$|opt/opensky-plus/opensky$'
       # Opensky+ fork: attach the built downloads to the matching release
       # (draft or published) so large assets never need a manual upload.
       - name: Upload downloads to the release
@@ -46,8 +51,9 @@ jobs:
         run: |
           version=$(node -p 'require("./package.json").version')
           cd dist
-          sha256sum "Opensky-$version-linux-x64.AppImage" "Opensky-$version-linux-x64.tar.gz" > SHA256SUMS
+          sha256sum "Opensky-$version-linux-x64.deb" "Opensky-$version-linux-x64.AppImage" "Opensky-$version-linux-x64.tar.gz" > SHA256SUMS
           gh release upload "v$version" \
+            "Opensky-$version-linux-x64.deb" \
             "Opensky-$version-linux-x64.AppImage" \
             "Opensky-$version-linux-x64.tar.gz" \
             latest-linux.yml SHA256SUMS \
@@ -59,6 +65,7 @@ jobs:
           compression-level: 0
           if-no-files-found: error
           path: |
+            dist/*.deb
             dist/*.tar.gz
             dist/*.AppImage
             dist/latest-linux.yml
