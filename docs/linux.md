@@ -29,7 +29,7 @@ For the tray icon, your desktop needs a status notifier host. Saving an API key 
 
 ## 2. Install Opensky
 
-Download the Linux x64 AppImage or tar.gz archive and `SHA256SUMS` from [Opensky 0.9.2](https://github.com/saadkamal/opensky/releases/tag/v0.9.2). From your downloads folder, verify the file you downloaded.
+Download the Linux x64 `.deb` (recommended on Ubuntu/Kubuntu), AppImage or tar.gz archive and `SHA256SUMS` from [Opensky+ releases](https://github.com/papabrosio/opensky-plus/releases). From your downloads folder, verify the file you downloaded.
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
@@ -37,14 +37,27 @@ sha256sum --check --ignore-missing SHA256SUMS
 
 Check that the exact filename you downloaded shows `OK`. Choose one installation method below.
 
+### .deb on Ubuntu/Kubuntu (recommended, no FUSE)
+
+The `.deb` installs like any other Ubuntu package — no FUSE, no executable bit, and it appears in your app menu as **Opensky**. From the folder you downloaded it to:
+
+```sh
+sudo apt install ./Opensky-0.9.6-linux-x64.deb
+opensky
+```
+
+`apt` pulls in the desktop-portal helpers it recommends. Updates are manual for the `.deb`: download the new `.deb` from the releases page and run the same `apt install` command again (your keys and settings stay). To remove it: `sudo apt remove opensky-plus`.
+
 ### AppImage with in-app updates
 
 Keep the AppImage in a writable directory. Run these commands from that directory.
 
 ```sh
-chmod +x Opensky-0.9.2-linux-x64.AppImage
-./Opensky-0.9.2-linux-x64.AppImage
+chmod +x Opensky-0.9.6-linux-x64.AppImage
+./Opensky-0.9.6-linux-x64.AppImage
 ```
+
+**“Cannot mount AppImage, please check your FUSE setup”** means your system has no FUSE 2 library — stock Ubuntu/Kubuntu 24.04 and later don’t ship it. Either install it once (`sudo apt install libfuse2t64`), use the `.deb` above instead (recommended on Ubuntu/Kubuntu), or run without mounting: `./Opensky-0.9.6-linux-x64.AppImage --appimage-extract-and-run`.
 
 The AppImage keeps itself up to date if it’s in a folder you can write to. Once a day, it gets new versions from GitHub and installs them when you quit. A message tells you before the first check. You can turn it off under **Settings → More → Updates**, or choose **Check for updates** there or in the tray. For the Omarchy bindings below, use the full path to the AppImage in place of `opensky`.
 
@@ -54,8 +67,8 @@ If your distribution can’t run AppImages, unpack the archive and link the exec
 
 ```sh
 mkdir -p ~/.local/opt ~/.local/bin
-tar -xzf Opensky-0.9.2-linux-x64.tar.gz -C ~/.local/opt
-ln -s ~/.local/opt/Opensky-0.9.2-linux-x64/opensky ~/.local/bin/opensky
+tar -xzf Opensky-0.9.6-linux-x64.tar.gz -C ~/.local/opt
+ln -s ~/.local/opt/Opensky-0.9.6-linux-x64/opensky ~/.local/bin/opensky
 ~/.local/bin/opensky
 ```
 
@@ -94,7 +107,7 @@ Opensky waits for GNOME to confirm the pointer position before clicking. Recordi
 
 ## KDE Plasma on Wayland
 
-Opensky+ 0.9.5 and later support KDE Plasma on Wayland, including Kubuntu, through KDE’s desktop portal (`xdg-desktop-portal-kde`). It doesn’t need root, a shell extension or access to raw input devices. Download the Opensky+ Linux AppImage from the [Opensky+ releases](https://github.com/papabrosio/opensky-plus/releases) and install the KDE portal dependencies in step 1 first.
+Opensky+ 0.9.6 and later support KDE Plasma on Wayland, including Kubuntu, through KDE’s desktop portal (`xdg-desktop-portal-kde`). It doesn’t need root, a shell extension or access to raw input devices. Download the Opensky+ Linux AppImage from the [Opensky+ releases](https://github.com/papabrosio/opensky-plus/releases) and install the KDE portal dependencies in step 1 first.
 
 1. Open the AppImage (make it executable first) or run `opensky` from the extracted archive.
 2. When setup reaches **Let Opensky help on screen**, press **Choose a screen**. Later, use **Settings → Access → Test everything** or run a command.
@@ -106,7 +119,7 @@ Opensky+ 0.9.5 and later support KDE Plasma on Wayland, including Kubuntu, throu
 **KDE Wallet is optional.** You do not need to create or unlock a wallet to use Opensky+. With the wallet locked, your API key is held in memory for that session only, is never written to disk, and is never saved as plain text. Choose whichever suits you:
 
 - paste the key again each launch (session only), or
-- set the provider’s environment variable before launching — for Kilo, `KILO_API_KEY=… ./Opensky-0.9.5-linux-x64.AppImage`, or
+- set the provider’s environment variable before launching — for Kilo, `KILO_API_KEY=… ./Opensky-0.9.6-linux-x64.AppImage`, or
 - unlock KDE Wallet and save the key again, if you want Opensky+ to keep it between launches.
 
 **AppImage desktop file.** To launch Opensky+ from KDE’s application launcher or pin it to the taskbar, save a desktop file as in [step 4](#4-open-opensky-from-a-launcher), with `Exec` pointing at the full path to your AppImage. Keep the AppImage in a folder you can write to so it can update itself, and update the `Exec` path if you move or rename it. KDE may ask you to trust or allow launching a new desktop file the first time — that prompt is about the launcher entry, not screen sharing.
@@ -154,7 +167,7 @@ For a desktop launcher that works while Opensky is closed, save `~/.local/share/
 Type=Application
 Name=Opensky
 Comment=Control your desktop by voice or text
-Exec=/home/you/Applications/Opensky-0.9.2-linux-x64.AppImage
+Exec=/home/you/Applications/Opensky-0.9.6-linux-x64.AppImage
 Icon=opensky
 Terminal=false
 ```
@@ -181,3 +194,7 @@ If you use display scaling, check that the pointer lands where you expect. **Sto
 - **The bar or pointer is misplaced.** The bar uses XWayland for positioning. On Hyprland, Opensky reads the display size and cursor position with `hyprctl` and moves the pointer with the Lua dispatcher. See [Omarchy bindings](https://github.com/basecamp/omarchy/blob/master/config/hypr/bindings.lua) and [Hyprland dispatchers](https://wiki.hypr.land/configuring/core/dispatchers/).
 - **Typing, clicking or capture fails.** On Hyprland, `wtype` sends keystrokes, `wlrctl` handles clicks and scrolling, and `grim` captures screenshots. Screen recording uses Electron and may require desktop portal support.
 - **An app won’t open.** Check the [app mappings](../app/linux.js). For example, `open files` uses `xdg-open`, `open calculator` needs `gnome-calculator` and `open notes` needs Obsidian.
+
+## If Opensky won't open
+
+On Linux, Opensky writes a small startup log (version, desktop, relaunch and error lines only — never keys or screen content) to `~/.local/state/opensky/startup.log`. If the app exits without a window, check the last lines there first: `another instance is running` means an earlier copy is still open (quit it from the tray, or run `opensky --stop`), and a `relaunch` line with no `ready` after it points at the AppImage/FUSE problem above.

@@ -18,6 +18,31 @@ const {
 const waylandOnly = process.env.OPENSKY_WAYLAND_LOCAL === "1";
 const linux = process.platform === "linux";
 const driver = linux ? require("./linux").linux() : require("./native");
+const { relaunchPlan, startupLogPath, createStartupLog } = require("./startup");
+// Diagnosable startup: fixed fields only, never keys or user text. Linux
+// only, at ~/.local/state/opensky/startup.log (see docs/linux.md).
+const startupLog = linux ? createStartupLog(startupLogPath()) : () => {};
+startupLog(
+  "start",
+  `version=${require("../package.json").version} desktop=${
+    driver.kde
+      ? "kde"
+      : driver.gnome
+        ? "gnome"
+        : driver.hypr
+          ? "hyprland"
+          : "other"
+  } appimage=${process.env.APPIMAGE ? "yes" : "no"}`,
+);
+if (typeof process.on === "function") {
+  process.on("uncaughtException", (error) => {
+    startupLog("uncaught", error?.message || "unknown");
+    throw error;
+  });
+  process.on("unhandledRejection", (error) =>
+    startupLog("unhandled-rejection", error?.message || "unknown"),
+  );
+}
 const { wayland } = driver;
 if (waylandOnly && !wayland) {
   console.error(
@@ -2319,19 +2344,31 @@ function cleanup() {
   setup?.close();
 }
 if (relaunch) {
-  app.relaunch({
-    // An AppImage unmounts its own executable when it exits.
-    execPath: process.env.APPIMAGE || process.execPath,
-    args: [...process.argv.slice(1), "--ozone-platform=x11"],
+  // An AppImage unmounts its own executable when it exits, and an
+  // extract-and-run start must repeat that flag or the relaunch tries to
+  // mount with FUSE and dies on stock Kubuntu. See app/startup.js.
+  const plan = relaunchPlan({
+    env: process.env,
+    argv: process.argv,
+    execPath: process.execPath,
   });
+  startupLog("relaunch", plan.args.join(" "));
+  app.relaunch(plan);
   app.exit();
 } else if (
   !app.requestSingleInstanceLock({ waylandOnly }) ||
   process.argv.includes("--stop")
-)
+) {
+  startupLog(
+    "exit",
+    process.argv.includes("--stop")
+      ? "stop requested"
+      : "another instance is running",
+  );
   app.quit();
-else
+} else
   app.whenReady().then(() => {
+    startupLog("ready");
     startedAtLogin = login.launchedAtLogin();
     locale = language(app.getPreferredSystemLanguages()[0] || app.getLocale());
     configPath = path.join(app.getPath("userData"), "preferences.json");

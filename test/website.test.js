@@ -31,7 +31,12 @@ test("the website offers the current version for each system", () => {
   assert.deepEqual(downloads, [
     "https://github.com/saadkamal/opensky/releases/download/v0.9.2/Opensky-0.9.2-mac-arm64.dmg",
     "https://github.com/saadkamal/opensky/releases/download/v0.9.2/Opensky-0.9.2-win-x64-Setup.exe",
+    // .deb first: Ubuntu/Kubuntu need no FUSE for it. AppImage stays the
+    // in-app update channel; tar.gz and checksums are listed too.
+    `https://github.com/papabrosio/opensky-plus/releases/download/v${version}/Opensky-${version}-linux-x64.deb`,
     `https://github.com/papabrosio/opensky-plus/releases/download/v${version}/Opensky-${version}-linux-x64.AppImage`,
+    `https://github.com/papabrosio/opensky-plus/releases/download/v${version}/Opensky-${version}-linux-x64.tar.gz`,
+    `https://github.com/papabrosio/opensky-plus/releases/download/v${version}/SHA256SUMS`,
   ]);
   assert.match(
     page,

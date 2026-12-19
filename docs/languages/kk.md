@@ -22,7 +22,7 @@
 
 ## Жүктеп алу
 
-[Opensky 0.9.2](https://github.com/saadkamal/opensky/releases/tag/v0.9.2) · [SHA-256](https://github.com/papabrosio/opensky-plus/releases/download/v0.9.5/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.2](https://github.com/saadkamal/opensky/releases/tag/v0.9.2) · [SHA-256](https://github.com/papabrosio/opensky-plus/releases/download/v0.9.6/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 Жаңартуларды жүйелік тақтадан немесе **Settings → More → Updates** бөлімінен іздеңіз. Opensky күніне бір рет GitHub-тан жаңа нұсқаларды жүктеп алады және оны жапқанда орнатады. `tar.gz` мұрағатын өзіңіз жаңартасыз.
 
@@ -30,7 +30,7 @@
 | --- | --- | --- |
 | macOS · Apple Silicon · 0.9.2 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.2/Opensky-0.9.2-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.2/Opensky-0.9.2-mac-arm64.zip) | DMG файлын ашып, Opensky қолданбасын **Applications** бумасына сүйреңіз. |
 | Windows · x64 · 0.9.2 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.2/Opensky-0.9.2-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.2/Opensky-0.9.2-win-x64.zip) | Орнатқышты іске қосыңыз. ZIP қолдансаңыз, буманы түгел ашып, `Opensky.exe` файлын іске қосыңыз. |
-| Linux · x64 · 0.9.2 | [AppImage](https://github.com/papabrosio/opensky-plus/releases/download/v0.9.5/Opensky-0.9.5-linux-x64.AppImage) · [tar.gz](https://github.com/papabrosio/opensky-plus/releases/download/v0.9.5/Opensky-0.9.5-linux-x64.tar.gz) | AppImage үшін `chmod +x Opensky-0.9.2-linux-x64.AppImage && ./Opensky-0.9.2-linux-x64.AppImage`. **tar.gz** · [Жұмыс үстелі құралдарын](../linux.md) орнатып, архивті ашыңыз да `./opensky` іске қосыңыз. |
+| Linux · x64 · 0.9.2 | [**deb**](https://github.com/papabrosio/opensky-plus/releases/download/v0.9.6/Opensky-0.9.6-linux-x64.deb) · [AppImage](https://github.com/papabrosio/opensky-plus/releases/download/v0.9.6/Opensky-0.9.6-linux-x64.AppImage) · [tar.gz](https://github.com/papabrosio/opensky-plus/releases/download/v0.9.6/Opensky-0.9.6-linux-x64.tar.gz) | AppImage үшін `chmod +x Opensky-0.9.2-linux-x64.AppImage && ./Opensky-0.9.2-linux-x64.AppImage`. **tar.gz** · [Жұмыс үстелі құралдарын](../linux.md) орнатып, архивті ашыңыз да `./opensky` іске қосыңыз. |
 
 Mac пен Windows файлдарына цифрлық қолтаңба қойылған. Apple Mac қолданбасы мен диск кескінін нотариаттық тексеруден өткізген. Omarchy / Hyprland жүйесінде бір ғана дисплейді белсенді қалдырыңыз. X11 үшін `xdotool` керек.
 

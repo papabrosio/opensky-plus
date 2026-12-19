@@ -27,6 +27,10 @@ Opensky can click and type in apps with your desktop permissions. A model can mi
 
 Keys are encrypted with the system key store (Electron `safeStorage`). A wallet is optional, never required: if that store is locked or unavailable — including Electron's `basic_text` fallback, which is not real encryption — Opensky+ does not write the key to disk at all, and never saves it as plain text. The key is held in main-process memory for that session only, is forgotten when Opensky quits or when the service refuses it, and Settings labels it as session-only. Paste it again each launch, set the provider’s environment variable before launching (for Kilo, `KILO_API_KEY`), or unlock the key store (for example KDE Wallet) and save the key again to keep it between launches.
 
+## Startup log (Linux)
+
+On Linux, Opensky+ appends a small startup log at `~/.local/state/opensky/startup.log` (mode 0600, rotated at 64 KB) so a failed launch is diagnosable. It records only the version, desktop type, whether it relaunched for XWayland, single-instance outcome, and error messages — never keys, environment values, screen content, or anything you type. It stays on your computer; delete it any time.
+
 ## What leaves your computer?
 
 | Connection | What gets sent and where |
