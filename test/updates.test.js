@@ -94,7 +94,7 @@ function fixture(answers, overrides = {}) {
     request: async (url) => {
       assert.match(
         url,
-        /^https:\/\/api.github.com\/repos\/saadkamal\/opensky\/releases\?/,
+        /^https:\/\/api.github.com\/repos\/papabrosio\/opensky-plus\/releases\?/,
       );
       return Response.json([mac]);
     },

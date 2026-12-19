@@ -240,7 +240,7 @@ test("translated READMEs keep installation, provider and support details current
   const downloads = (page) =>
     new Set(
       page.match(
-        /https:\/\/github\.com\/saadkamal\/opensky\/releases\/download\/[^)\s"]+/g,
+        /https:\/\/github\.com\/(?:saadkamal\/opensky|papabrosio\/opensky-plus)\/releases\/download\/[^)\s"]+/g,
       ),
     );
   const expected = downloads(
