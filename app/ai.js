@@ -126,6 +126,32 @@ const services = [
     ],
   },
   {
+    name: "Kilo",
+    key: /^kilo_pat_/,
+    keyPage: "kilo",
+    models: [
+      {
+        connection: "kilo",
+        id: "nvidia/nemotron-3.5-super-vl:free",
+        name: "Nemotron 3.5 Super VL (free)",
+        detail:
+          "Free, and sees your screen. NVIDIA logs free sessions for trial use, so keep private windows closed.",
+      },
+      {
+        connection: "kilo",
+        id: "google/gemini-2.5-flash",
+        name: "Gemini 2.5 Flash",
+        detail: "Google’s quick model. Needs Kilo credits.",
+      },
+      {
+        connection: "kilo",
+        id: "anthropic/claude-sonnet-4.6",
+        name: "Claude Sonnet 4.6",
+        detail: "Better at long tasks. Needs Kilo credits.",
+      },
+    ],
+  },
+  {
     name: "TrustedRouter",
     key: /^sk-tr-v1-/,
     keyPage: "trustedrouter",
@@ -140,7 +166,7 @@ const services = [
   },
 ];
 // Services whose whole catalogue can be browsed one level down.
-const browsable = ["openrouter", "vercel", "deepseek", "trustedrouter"];
+const browsable = ["openrouter", "vercel", "deepseek", "trustedrouter", "kilo"];
 const chatModels = [
   {
     id: "gpt-6.1-terra",

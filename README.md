@@ -2,6 +2,18 @@
   <a href="https://saadkamal.github.io/opensky/"><img src="docs/social.png" width="600" alt="Opensky — Your computer, by voice. Open source. Use your ChatGPT plan, your own key or local AI."></a>
 </p>
 
+# Opensky+ — Opensky with Kilo built in
+
+**Opensky+ is a fork of [Opensky](https://github.com/saadkamal/opensky) by Saad Kamal and contributors (MIT), with one addition: [Kilo](https://kilo.ai) as a built-in AI provider.** Everything else is the same app. Paste a Kilo personal access token (it starts with `kilo_pat_`) on the “Paste your API key” screen and Opensky+ recognizes it, connects to Kilo’s gateway, and starts with a free model that can see your screen — no credits needed to try it.
+
+To get a token: sign in at [app.kilo.ai](https://app.kilo.ai/profile), open your profile, create a **Personal Access Token** with the default `kilo-gateway:inference` scope, and copy it right away — Kilo shows it only once. Legacy Kilo tokens (long `eyJ…` strings) are not accepted; create a `kilo_pat_` token instead.
+
+The suggested first model, `nvidia/nemotron-3.5-super-vl:free`, is free and built for GUI screenshots, but NVIDIA’s free terms are trial use: sessions are logged and you should not submit personal or confidential data, so keep private windows closed. Paid Kilo models (Gemini, Claude and hundreds more) are in **Settings → Your AI → More models** and need Kilo credits. On Kubuntu/KDE, unlock KDE Wallet before setup so the token can be stored, or set `KILO_API_KEY` in the environment before launching.
+
+Downloads and updates for Opensky+ come from [papabrosio/opensky-plus releases](https://github.com/papabrosio/opensky-plus/releases). The original Opensky, its downloads and its documentation live at [saadkamal/opensky](https://github.com/saadkamal/opensky); everything below is upstream’s README, with Kilo added where providers are listed.
+
+---
+
 # The best open-source alternative to OpenAI Skydive
 
 **Opensky is a free AI desktop agent for macOS, Windows and Linux.** Tell it what to do by voice or text. It can open apps, point to buttons, click, scroll and type across windows. Sign in with ChatGPT, use your own API key, or [keep everything on your computer](docs/local.md). Voice works as soon as you install it on Mac and Windows.
@@ -27,13 +39,13 @@
 
 ## Download
 
-[Opensky 0.9.2](https://github.com/saadkamal/opensky/releases/tag/v0.9.2) · [SHA-256 checksums](https://github.com/saadkamal/opensky/releases/download/v0.9.2/SHA256SUMS) · [Build from source](#build-from-source)
+[Opensky+ 0.9.3 for Linux](https://github.com/papabrosio/opensky-plus/releases/tag/v0.9.3) · [SHA-256 checksums](https://github.com/papabrosio/opensky-plus/releases/download/v0.9.3/SHA256SUMS) · Mac/Windows below are upstream Opensky 0.9.2, without Kilo · [Build from source](#build-from-source)
 
 | Desktop               | Download                                                                                                                                                                                                                       | First launch                                                                                                             |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
 | macOS · Apple Silicon | [**Mac installer (.dmg)**](https://github.com/saadkamal/opensky/releases/download/v0.9.2/Opensky-0.9.2-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.2/Opensky-0.9.2-mac-arm64.zip)       | Open the DMG and drag Opensky to Applications.                                                                           |
 | Windows · x64         | [**Windows installer (.exe)**](https://github.com/saadkamal/opensky/releases/download/v0.9.2/Opensky-0.9.2-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.2/Opensky-0.9.2-win-x64.zip) | Run Setup. For the ZIP, extract the whole folder and open `Opensky.exe`.                                                 |
-| Linux · x64           | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.2/Opensky-0.9.2-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.2/Opensky-0.9.2-linux-x64.tar.gz)        | Install the [desktop tools](docs/linux.md) and make the AppImage executable. For tar.gz, extract it and run `./opensky`. |
+| Linux · x64           | [**AppImage**](https://github.com/papabrosio/opensky-plus/releases/download/v0.9.3/Opensky-0.9.3-linux-x64.AppImage) · [tar.gz](https://github.com/papabrosio/opensky-plus/releases/download/v0.9.3/Opensky-0.9.3-linux-x64.tar.gz)        | Install the [desktop tools](docs/linux.md) and make the AppImage executable. For tar.gz, extract it and run `./opensky`. |
 
 **The Mac and Windows downloads are signed.** Apple also notarized the Mac app and disk image.
 
@@ -69,7 +81,7 @@ Open Opensky and follow setup. It tries your microphone, helps you choose an AI,
 | --- | --- |
 | **Use ChatGPT** | Sign in with the account you have. Requests count toward your plan. Best for most people. |
 | **Keep it on this Mac** or **this PC** | Private and free after one 1.9 GB download. Nothing you say or show leaves your computer. On Mac and Windows. |
-| **Use an API key** | Paste a key from OpenAI, Google, OpenRouter, Vercel, DeepSeek or TrustedRouter. Opensky recognizes whose it is. You pay that company. |
+| **Use an API key** | Paste a key from OpenAI, Google, OpenRouter, Vercel, DeepSeek, TrustedRouter or Kilo. Opensky recognizes whose it is. You pay that company. |
 | **Connect your own server** | Enter the address of Ollama, MonstarX Studio, LM Studio, vLLM, Azure OpenAI or anything else that speaks the OpenAI API. |
 
 [More about each one](#choose-a-connection) · [Costs](#what-does-it-cost) · [Screenshots](#inside-opensky) · [What each company receives](SECURITY.md#what-leaves-your-computer)
@@ -242,6 +254,7 @@ Choose an AI in setup, or change it later under **Settings → Your AI**. The on
 | API key · OpenRouter | Sends text and a screenshot on demand. Starts with `openai/gpt-6.1-terra`. **Live conversation** uses `google/gemini-3.8-live`. | [OpenRouter key](https://openrouter.ai/settings/keys) |
 | API key · Vercel AI Gateway | Sends text and a screenshot on demand. Starts with `openai/gpt-6.1-terra`. | [AI Gateway key](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
 | API key · DeepSeek | Sends text and a screenshot on demand. Starts with `deepseek-flash`, with thinking off. | [DeepSeek API key](https://platform.deepseek.com/api_keys) |
+| API key · Kilo | Sends text and a screenshot on demand. Starts with the free `nvidia/nemotron-3.5-super-vl:free`; paid models need Kilo credits. | [Kilo personal access token](https://app.kilo.ai/profile) (`kilo_pat_…`) |
 | API key · TrustedRouter | Sends text and a screenshot on demand. Starts with `anthropic/claude-haiku-5.5`. | [TrustedRouter key](https://trustedrouter.com/console/api-keys) |
 | Connect your own server | Sends text and screenshots to your address, and nowhere else. | An address, a model that can see pictures and use tools, and a key if your server needs one. [Ollama and MonstarX Studio](docs/local.md) work this way. |
 
@@ -255,7 +268,7 @@ On Linux, the app doesn’t include speech recognition yet. [Add Whisper](docs/l
 - **Live conversation.** Turn it on under **Settings → Your AI**. Your voice and screen go to that company until you stop, and it costs more. **Stop** ends both. Replies appear as text in the bar.
 - **Your own server.** For a server on this computer, use an address like `http://127.0.0.1:8080/v1`. Addresses on your home network also work without encryption. Elsewhere, use `https://`. Opensky asks the server which models it has and tests a few with a tiny picture. If yours isn’t listed, type its name. [What the server receives and how to set an environment key](SECURITY.md#custom-gateways).
   For Azure OpenAI, enter `https://<resource>.openai.azure.com` and type your deployment name as the model.
-- **API keys.** Paste your key in setup, or set `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `TRUSTEDROUTER_API_KEY`, `AI_GATEWAY_API_KEY`, `DEEPSEEK_API_KEY` or `OPENAI_API_KEY` before you open Opensky. One OpenRouter key works for both ways of using it.
+- **API keys.** Paste your key in setup, or set `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `TRUSTEDROUTER_API_KEY`, `KILO_API_KEY`, `AI_GATEWAY_API_KEY`, `DEEPSEEK_API_KEY` or `OPENAI_API_KEY` before you open Opensky. One OpenRouter key works for both ways of using it.
 - **Ollama, MonstarX Studio and MiniCPM from 0.8.0.** If you connected one of these before, it keeps working. New connections to Ollama and Studio go through **Connect your own server**. MiniCPM Live can’t be chosen in the new setup.
 
 </details>
@@ -313,7 +326,7 @@ Yes. Choose **Keep it on this Mac** or **this PC** in setup. After one 1.9 GB do
 
 Open **Settings → Voice** before you speak. It shows where your voice goes with the AI you’re using.
 
-- **Your computer.** This is the default on Mac and Windows, and the only way with your own server, DeepSeek, Vercel or TrustedRouter. Your AI gets the text.
+- **Your computer.** This is the default on Mac and Windows, and the only way with your own server, DeepSeek, Vercel, TrustedRouter or Kilo. Your AI gets the text.
 - **A live conversation.** Your voice goes to that AI while you talk.
 - **ChatGPT.** If **Turn speech into text on this computer** is off, ChatGPT gets a voice clip of each request, provided the model understands speech. It starts off on Linux. If you turned it off in an earlier version, it stays off after an update. Turn it on to keep the sound on your computer. Linux also needs [Whisper](docs/local.md#add-voice-with-whisper) for that. Starting Whisper doesn’t turn it on for you.
 - **OpenRouter on Linux.** If the model you picked understands speech, OpenRouter and that model’s provider get a voice clip of each request. On Mac and Windows they get the text.

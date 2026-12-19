@@ -27,6 +27,7 @@ const names = {
   custom: "OpenAI-compatible API",
   openrouter: "OpenRouter",
   trustedrouter: "TrustedRouter",
+  kilo: "Kilo",
   routerlive: "OpenRouter",
   gemini: "Google",
 };
@@ -40,6 +41,7 @@ const slots = {
   custom: "customSecret",
   openrouter: "routerSecret",
   trustedrouter: "trustedRouterSecret",
+  kilo: "kiloSecret",
   routerlive: "routerSecret",
   gemini: "geminiSecret",
 };
@@ -52,6 +54,7 @@ const variables = {
   custom: "OPENSKY_CUSTOM_API_KEY",
   openrouter: "OPENROUTER_API_KEY",
   trustedrouter: "TRUSTEDROUTER_API_KEY",
+  kilo: "KILO_API_KEY",
   routerlive: "OPENROUTER_API_KEY",
   gemini: "GEMINI_API_KEY",
 };
@@ -83,6 +86,7 @@ const defaults = {
   custom: "",
   openrouter: "openai/gpt-6.1-terra",
   trustedrouter: "anthropic/claude-haiku-5.5",
+  kilo: "nvidia/nemotron-3.5-super-vl:free",
   gemini: liveModels.gemini[0],
   routerlive: liveModels.routerlive[0],
   here: "qwen3-vl-2b",
@@ -101,6 +105,7 @@ function availableKey(config, env = process.env) {
     "vercel",
     "deepseek",
     "trustedrouter",
+    "kilo",
   ].find((id) => env[variables[id]] || config[slots[id]]);
 }
 function modelSettings(config, env = process.env) {
@@ -227,17 +232,23 @@ function saveConfig(config, prefs, storage, env = process.env) {
         key.startsWith("sk-tr-v1-")
       )
         throw Error("Choose TrustedRouter for this key.");
+      if (id !== "kilo" && id !== "custom" && key.startsWith("kilo_pat_"))
+        throw Error("Choose Kilo for this key.");
+      if (id === "kilo" && !key.startsWith("kilo_pat_"))
+        throw Error(
+          "Use a Kilo personal access token beginning with kilo_pat_.",
+        );
       if (id !== "vercel" && id !== "custom" && /^vck[_-]/.test(key))
         throw Error("Choose Vercel AI Gateway for this key.");
       if (id === "vercel" && /^(sk-|AIza|AQ\.|vcp_)/.test(key))
         throw Error("Use a Vercel AI Gateway API key.");
       if (
-        ["openai", "api", "deepseek", "trustedrouter"].includes(id) &&
+        ["openai", "api", "deepseek", "trustedrouter", "kilo"].includes(id) &&
         key.startsWith("sk-or-")
       )
         throw Error("Choose OpenRouter for this key.");
       if (
-        ["deepseek", "trustedrouter"].includes(id) &&
+        ["deepseek", "trustedrouter", "kilo"].includes(id) &&
         key.startsWith("sk-proj-")
       )
         throw Error("Choose OpenAI for this key.");
@@ -246,7 +257,7 @@ function saveConfig(config, prefs, storage, env = process.env) {
       if (["gemini", "google"].includes(id) && key.startsWith("sk-"))
         throw Error("Use a Gemini API key from Google AI Studio.");
       if (
-        ["openai", "api", "deepseek", "trustedrouter"].includes(id) &&
+        ["openai", "api", "deepseek", "trustedrouter", "kilo"].includes(id) &&
         /^(AIza|AQ\.)/.test(key)
       )
         throw Error("Choose Google for this key.");

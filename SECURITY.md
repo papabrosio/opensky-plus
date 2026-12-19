@@ -39,6 +39,7 @@ Opensky can click and type in apps with your desktop permissions. A model can mi
 | Vercel AI Gateway | The model list comes from Vercel’s public catalog without credentials. Whisper transcribes speech on this computer. For model requests, Vercel and the selected upstream provider receive your text, recent conversation, tool results and a current screenshot. Exact built-in commands bypass the gateway. |
 | DeepSeek API | Whisper transcribes speech on this computer. For model requests, DeepSeek receives your text, recent conversation, tool results and a current screenshot. Your key is used to list models. Exact built-in commands bypass DeepSeek. |
 | OpenRouter API | OpenRouter and the providers it routes to receive text and screenshots. On macOS and Windows, Whisper transcribes speech on this computer. On Linux, they also receive voice clips if the model accepts audio. Opensky uses OpenRouter’s public catalog to list models. |
+| Kilo API | Opensky uses Kilo’s public model catalog without credentials, and checks a token by reading that catalog with it attached. For model requests, Kilo and the model provider receive your prompt or transcript, custom instructions, recent conversation, tool results and current screenshots. The free NVIDIA models are trial use and logged by NVIDIA; do not submit personal or confidential data to them. Whisper transcribes microphone audio on this computer. Exact built-in commands bypass the gateway. |
 | TrustedRouter API | Opensky uses TrustedRouter’s public model catalog without credentials. For model requests, TrustedRouter and the model provider receive your prompt or transcript, custom instructions, recent conversation, tool results and current screenshots. Whisper transcribes microphone audio on this computer. Exact built-in commands bypass the gateway. |
 | Gemini Live · Google AI Studio | Google receives your microphone audio and updates from your primary screen throughout a listening session. |
 | Gemini Live · OpenRouter | OpenRouter and Google receive the same kinds of audio and screen updates. |
@@ -160,7 +161,7 @@ The updater checks the file against the SHA-512 digest in the release metadata. 
 
 - Opensky ships without provider keys. It encrypts saved keys with Electron’s `safeStorage`. On Linux, it won’t save a key if the only available backend is `basic_text`. You can also use [environment variables](README.md#choose-a-connection).
 - On startup, Opensky keeps its provider credentials in the main process and removes variables ending in `_API_KEY` from the environment it passes to other apps. This leaves your shell unchanged. If an app needs its own key, launch it separately.
-- Both OpenRouter connections use the same key. Removing it affects both. TrustedRouter, Vercel AI Gateway, DeepSeek, Google and OpenAI each have their own key.
+- Both OpenRouter connections use the same key. Removing it affects both. TrustedRouter, Kilo, Vercel AI Gateway, DeepSeek, Google and OpenAI each have their own key.
 - Opensky also stores how far you got in setup, your shortcut, where its icon appears and whether voice is on.
 - Opensky stores custom instructions and connection preferences in plain text in Electron’s user data directory. Keep secrets out of custom instructions.
 

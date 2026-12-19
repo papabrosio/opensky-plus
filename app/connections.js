@@ -17,6 +17,9 @@ const checks = {
   openrouter: () => ["https://openrouter.ai/api/v1/key"],
   vercel: () => ["https://ai-gateway.vercel.sh/v1/credits"],
   deepseek: () => ["https://api.deepseek.com/models"],
+  // Kilo lists models to anyone, but rejects a request whose key is wrong,
+  // so this read proves the token without spending anything.
+  kilo: () => ["https://ai-gateway.kilo.ai/api/v1/models"],
 };
 checks.api = checks.openai;
 checks.google = checks.gemini;

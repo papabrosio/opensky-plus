@@ -220,6 +220,15 @@ const korean = {
     "이전 버전입니다. 마찬가지로 음성을 직접 듣습니다.",
   "Your voice stays on this computer.": "음성은 이 컴퓨터에만 남습니다.",
   "Anthropic’s small, quick model.": "Anthropic의 작고 빠른 모델입니다.",
+  "Free, and sees your screen. NVIDIA logs free sessions for trial use, so keep private windows closed.":
+    "무료이며 화면을 볼 수 있습니다. NVIDIA는 무료 세션을 시험용으로 기록하므로 비공개 창은 닫아 두세요.",
+  "Google’s quick model. Needs Kilo credits.":
+    "Google의 빠른 모델입니다. Kilo 크레딧이 필요합니다.",
+  "Better at long tasks. Needs Kilo credits.":
+    "긴 작업에 더 좋습니다. Kilo 크레딧이 필요합니다.",
+  "Choose Kilo for this key.": "이 키를 사용하려면 Kilo를 선택하세요.",
+  "Use a Kilo personal access token beginning with kilo_pat_.":
+    "kilo_pat_로 시작하는 Kilo 개인 액세스 토큰을 사용하세요.",
   "Google’s quick model.": "Google의 빠른 모델입니다.",
   "Your voice and screen go to OpenRouter and Google.":
     "음성과 화면이 OpenRouter와 Google로 전송됩니다.",
@@ -965,6 +974,14 @@ const simplifiedChinese = {
     "较早的版本。同样会直接聆听。",
   "Your voice stays on this computer.": "你的声音保留在这台电脑上。",
   "Anthropic’s small, quick model.": "Anthropic 的小型快速模型。",
+  "Free, and sees your screen. NVIDIA logs free sessions for trial use, so keep private windows closed.":
+    "免费，且能看到你的屏幕。NVIDIA 会记录免费会话用于试用，因此请关闭私密窗口。",
+  "Google’s quick model. Needs Kilo credits.":
+    "Google 的快速模型。需要 Kilo 额度。",
+  "Better at long tasks. Needs Kilo credits.": "更擅长长任务。需要 Kilo 额度。",
+  "Choose Kilo for this key.": "要使用此密钥，请选择 Kilo。",
+  "Use a Kilo personal access token beginning with kilo_pat_.":
+    "请使用以 kilo_pat_ 开头的 Kilo 个人访问令牌。",
   "Google’s quick model.": "Google 的快速模型。",
   "Your voice and screen go to OpenRouter and Google.":
     "你的声音和屏幕会发送给 OpenRouter 和 Google。",
@@ -1745,6 +1762,14 @@ const traditionalChinese = {
     "較早的版本。同樣會直接聆聽。",
   "Your voice stays on this computer.": "你的聲音保留在這台電腦上。",
   "Anthropic’s small, quick model.": "Anthropic 的小型快速模型。",
+  "Free, and sees your screen. NVIDIA logs free sessions for trial use, so keep private windows closed.":
+    "免費，且能看到你的螢幕。NVIDIA 會記錄免費工作階段用於試用，因此請關閉私密視窗。",
+  "Google’s quick model. Needs Kilo credits.":
+    "Google 的快速模型。需要 Kilo 額度。",
+  "Better at long tasks. Needs Kilo credits.": "更擅長長任務。需要 Kilo 額度。",
+  "Choose Kilo for this key.": "要使用此金鑰，請選擇 Kilo。",
+  "Use a Kilo personal access token beginning with kilo_pat_.":
+    "請使用以 kilo_pat_ 開頭的 Kilo 個人存取權杖。",
   "Google’s quick model.": "Google 的快速模型。",
   "Your voice and screen go to OpenRouter and Google.":
     "你的聲音和螢幕會傳送給 OpenRouter 和 Google。",

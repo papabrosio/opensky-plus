@@ -27,14 +27,16 @@ test("every link inside the website leads somewhere", () => {
 
 test("the website offers the current version for each system", () => {
   const downloads = links.filter((link) => link.includes("/download/"));
-  const base = `https://github.com/saadkamal/opensky/releases/download/v${version}/Opensky-${version}-`;
-  assert.deepEqual(
-    downloads,
-    ["mac-arm64.dmg", "win-x64-Setup.exe", "linux-x64.AppImage"].map(
-      (name) => base + name,
-    ),
+  // Opensky+ ships Linux from the fork; Mac and Windows stay upstream.
+  assert.deepEqual(downloads, [
+    "https://github.com/saadkamal/opensky/releases/download/v0.9.2/Opensky-0.9.2-mac-arm64.dmg",
+    "https://github.com/saadkamal/opensky/releases/download/v0.9.2/Opensky-0.9.2-win-x64-Setup.exe",
+    `https://github.com/papabrosio/opensky-plus/releases/download/v${version}/Opensky-${version}-linux-x64.AppImage`,
+  ]);
+  assert.match(
+    page,
+    new RegExp(`Version ${version.replaceAll(".", "\\.")} on Linux`),
   );
-  assert.match(page, new RegExp(`Version ${version.replaceAll(".", "\\.")},`));
 });
 
 test("the website loads nothing from other servers", () => {
