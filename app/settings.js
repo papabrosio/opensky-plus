@@ -106,7 +106,11 @@ function aiStatus() {
   if (id === "custom") return prefs.customBaseUrl;
   return saved?.env
     ? tr("Key from {variable}", { variable: saved.env })
-    : tr("Key saved on {computer}", { computer: here() });
+    : saved?.session
+      ? tr(
+          "Key for this session only. Unlock the system key store, then save it again to keep it.",
+        )
+      : tr("Key saved on {computer}", { computer: here() });
 }
 // Where the sound goes. Only ChatGPT works both ways without a live
 // conversation, so only there it's a choice.
@@ -297,7 +301,12 @@ const pages = {
                   shown.map((m) => ({
                     value: m.id,
                     title: modelName(m.id),
-                    detail: modelName(m.id) === m.id ? "" : m.id,
+                    detail: m.free
+                      ? tr("Free") + " · " + m.id
+                      : modelName(m.id) === m.id
+                        ? ""
+                        : m.id,
+                    badge: m.free && tr("Free"),
                   })),
                   prefs.model,
                   attempt(async (id) => {

@@ -139,6 +139,20 @@ const services = [
       },
       {
         connection: "kilo",
+        id: "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        name: "Nemotron 3 Nano Omni (free)",
+        detail:
+          "Free, smaller and quicker, and sees your screen. NVIDIA logs free sessions for trial use.",
+      },
+      {
+        connection: "kilo",
+        id: "openrouter/free",
+        name: "OpenRouter Free (free)",
+        detail:
+          "Free. Kilo picks a free model that can see your screen; which one can change.",
+      },
+      {
+        connection: "kilo",
         id: "google/gemini-2.5-flash",
         name: "Gemini 2.5 Flash",
         detail: "Google’s quick model. Needs Kilo credits.",

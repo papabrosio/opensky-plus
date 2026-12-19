@@ -23,6 +23,10 @@ Opensky can click and type in apps with your desktop permissions. A model can mi
 
 **Press Stop in the bar or tray to end the session.** You can use the tray even when the bar is hidden. Stop cancels pending work. It can’t undo a click or keystroke that already reached an app. On Omarchy, set up the [stop shortcut](docs/linux.md) before testing.
 
+## How keys are stored
+
+Keys are encrypted with the system key store (Electron `safeStorage`). If that store is locked or unavailable — including Electron's `basic_text` fallback, which is not real encryption — Opensky+ does not write the key to disk at all. The key is held in main-process memory for that session only, is forgotten when Opensky quits or when the service refuses it, and Settings labels it as session-only. Unlock the key store (for example KDE Wallet) and save the key again to keep it between launches.
+
 ## What leaves your computer?
 
 | Connection | What gets sent and where |

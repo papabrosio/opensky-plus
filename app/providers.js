@@ -97,6 +97,26 @@ const defaults = {
 };
 
 // Keep existing fallback priority so adding another key does not reroute requests.
+// When the system key store is locked or unavailable (for example KDE
+// Wallet not unlocked for an AppImage), a key can be used for this session
+// only. It lives in main-process memory, is never written to disk, and is
+// gone when Opensky quits. Nothing here logs or persists it.
+const sessionKeys = new Map();
+const storageUsable = (storage) =>
+  storage.isEncryptionAvailable() &&
+  !(
+    typeof storage.getSelectedStorageBackend === "function" &&
+    storage.getSelectedStorageBackend() === "basic_text"
+  );
+function sessionSecret(id, config) {
+  const held = sessionKeys.get(slots[id]);
+  if (!held) return "";
+  if (id === "custom" && held.root !== config.customBaseUrl) return "";
+  return held.secret;
+}
+function forgetSessionKey(id) {
+  if (slots[id]) sessionKeys.delete(slots[id]);
+}
 function availableKey(config, env = process.env) {
   return [
     "gemini",
@@ -106,7 +126,10 @@ function availableKey(config, env = process.env) {
     "deepseek",
     "trustedrouter",
     "kilo",
-  ].find((id) => env[variables[id]] || config[slots[id]]);
+  ].find(
+    (id) =>
+      env[variables[id]] || config[slots[id]] || sessionSecret(id, config),
+  );
 }
 function modelSettings(config, env = process.env) {
   return {
@@ -139,6 +162,7 @@ function credentials(config, env = process.env) {
       id,
       {
         saved: Boolean(config[slots[id]]),
+        session: Boolean(sessionSecret(id, config)),
         env: activeVariable(id, config, env),
       },
     ]),
@@ -150,9 +174,18 @@ function readKey(id, config, storage, env = process.env) {
   if (!Object.hasOwn(slots, id)) return null;
   const variable = activeVariable(id, config, env);
   if (variable) return env[variable];
+  const held = sessionSecret(id, config);
+  if (held) return held;
   const value = config[slots[id]];
   if (!value) return "";
-  const secret = storage.decryptString(Buffer.from(value, "base64"));
+  let secret;
+  try {
+    secret = storage.decryptString(Buffer.from(value, "base64"));
+  } catch {
+    // A locked key store cannot read a saved key. Say so by returning no
+    // key, rather than crashing or sending something wrong.
+    return "";
+  }
   if (id !== "custom") return secret;
   // Also check at use time in case the preferences file was edited directly.
   const prefix = config.customBaseUrl + "\n";
@@ -222,7 +255,10 @@ function saveConfig(config, prefs, storage, env = process.env) {
   }
   if (slots[id]) {
     const slot = slots[id];
-    if (remove) delete next[slot];
+    if (remove) {
+      delete next[slot];
+      sessionKeys.delete(slot);
+    }
     if (key) {
       if (activeVariable(id, next, env))
         throw Error("The environment key is active.");
@@ -261,20 +297,24 @@ function saveConfig(config, prefs, storage, env = process.env) {
         /^(AIza|AQ\.)/.test(key)
       )
         throw Error("Choose Google for this key.");
-      if (
-        !storage.isEncryptionAvailable() ||
-        (typeof storage.getSelectedStorageBackend === "function" &&
-          storage.getSelectedStorageBackend() === "basic_text")
-      )
-        throw Error(
-          id === "custom"
-            ? "Unlock the system key store or set both OPENSKY_CUSTOM_BASE_URL and OPENSKY_CUSTOM_API_KEY."
-            : "Unlock the system key store or set " + variables[id] + ".",
-        );
-      const secret = id === "custom" ? next.customBaseUrl + "\n" + key : key;
-      next[slot] = storage.encryptString(secret).toString("base64");
+      if (!storageUsable(storage)) {
+        // Session-only: memory only, never disk. The caller checks the key
+        // with its service next and forgets it if the service refuses.
+        sessionKeys.set(slot, { secret: key, root: customRoot });
+        delete next[slot];
+      } else {
+        sessionKeys.delete(slot);
+        const secret = id === "custom" ? next.customBaseUrl + "\n" + key : key;
+        next[slot] = storage.encryptString(secret).toString("base64");
+      }
     }
-    if (id !== "custom" && !env[variables[id]] && !next[slot] && !remove)
+    if (
+      id !== "custom" &&
+      !env[variables[id]] &&
+      !next[slot] &&
+      !sessionSecret(id, next) &&
+      !remove
+    )
       throw Error("Enter your " + names[id] + " API key.");
     if (remove && !key) next.autoListen = false;
   }
@@ -326,6 +366,8 @@ module.exports = {
   credentials,
   readKey,
   saveConfig,
+  forgetSessionKey,
+  storageUsable,
   validModel,
   hasCapability,
   codexModels,

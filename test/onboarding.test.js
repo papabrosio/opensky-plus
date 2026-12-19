@@ -9,6 +9,7 @@ const {
   credentials,
   routerModels,
   codexModels,
+  forgetSessionKey,
 } = require("../app/providers");
 const {
   permissions,
@@ -129,16 +130,17 @@ test("block key mixups and insecure key storage", () => {
     () => saveConfig({}, { ...sample, provider: "openrouter" }, storage, {}),
     /OpenRouter/,
   );
-  assert.throws(
-    () =>
-      saveConfig(
-        {},
-        sample,
-        { ...storage, getSelectedStorageBackend: () => "basic_text" },
-        {},
-      ),
-    /key store/,
-  );
+  // A locked key store (basic_text) must not reject the key or save it in
+  // plaintext: it is held in memory for this session only.
+  const locked = { ...storage, getSelectedStorageBackend: () => "basic_text" };
+  const session = saveConfig({}, sample, locked, {});
+  assert.equal(session.secret, undefined);
+  assert(!JSON.stringify(session).includes(sample.key));
+  assert.equal(readKey("api", session, locked, {}), sample.key);
+  assert.equal(credentials(session, {}).api.session, true);
+  assert.equal(credentials(session, {}).api.saved, false);
+  forgetSessionKey("api");
+  assert.equal(readKey("api", session, locked, {}), "");
   assert.throws(
     () => saveConfig({}, { ...sample, key: "" }, storage, {}),
     /OpenAI/,

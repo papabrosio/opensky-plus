@@ -577,7 +577,14 @@ const screens = {
           if (mine === token) after();
         } catch (error) {
           if (mine !== token) return;
-          tag.replaceChildren(h("i.st.no"), tr("Not accepted"));
+          tag.replaceChildren(
+            h("i.st.no"),
+            tr(
+              /key store/i.test(reason(error))
+                ? "Key store locked"
+                : "Not accepted",
+            ),
+          );
           note.replaceChildren(
             h("p.tip.warn", { role: "alert" }, tr(reason(error))),
           );
@@ -628,6 +635,13 @@ const screens = {
                   "Encrypted on {computer}. Only ever sent to the service it belongs to.",
                   { computer: here() },
                 ),
+        ),
+        h(
+          "p.tip",
+          null,
+          tr(
+            "If the system key store is locked, the key is used for this session only and is not saved. Unlock it, then save the key again to keep it.",
+          ),
         ),
       );
     }

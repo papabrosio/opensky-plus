@@ -14,14 +14,29 @@ async function kiloModels(request = fetch) {
   if (!response.ok) throw Error("Kilo model list unavailable.");
   const data = (await response.json())?.data;
   if (!Array.isArray(data)) throw Error("Kilo model list unavailable.");
-  // Only models that can see the screen and call the desktop tool.
-  // Free models come first, so a new setup can start without credits.
-  const free = (id) => id.endsWith(":free") || id.endsWith("/free");
+  // Only models that can see the screen and call the desktop tool; Kilo's
+  // text-only free models cannot help on screen, so they are not listed.
+  // Free models come first and are labeled, so a new setup can start
+  // without credits. Some free models carry no ":free" tag, so the
+  // catalogue price decides as well as the name.
+  const zero = (value) => value !== undefined && Number(value) === 0;
+  const freeIds = new Set(
+    data
+      .filter(
+        (m) =>
+          typeof m?.id === "string" &&
+          (m.id.endsWith(":free") ||
+            m.id.endsWith("/free") ||
+            (zero(m.pricing?.prompt) && zero(m.pricing?.completion))),
+      )
+      .map((m) => m.id),
+  );
   return routerModels(data)
-    .map(({ id }) => ({ id }))
+    .map(({ id }) => ({ id, ...(freeIds.has(id) ? { free: true } : {}) }))
     .sort(
       (a, b) =>
-        Number(free(b.id)) - Number(free(a.id)) || a.id.localeCompare(b.id),
+        Number(b.free || false) - Number(a.free || false) ||
+        a.id.localeCompare(b.id),
     );
 }
 

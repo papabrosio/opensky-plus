@@ -64,6 +64,7 @@ test("gateway saves and removes only its own credential, with an environment ove
   assert.equal(readKey("vercel", config, storage, env), "ephemeral");
   assert.deepEqual(credentials(config, env).vercel, {
     saved: true,
+    session: false,
     env: "AI_GATEWAY_API_KEY",
   });
   assert.throws(

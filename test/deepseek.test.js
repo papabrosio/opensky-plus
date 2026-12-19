@@ -184,6 +184,7 @@ test("DeepSeek saves its own key and rejects keys for other services", () => {
   assert.equal(readKey("deepseek", config, storage, env), "sk-env");
   assert.deepEqual(credentials(config, env).deepseek, {
     saved: true,
+    session: false,
     env: "DEEPSEEK_API_KEY",
   });
   for (const [key, message] of [

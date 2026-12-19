@@ -5,7 +5,9 @@ const { recognize, services } = require("../app/ai");
 const { checkKey } = require("../app/connections");
 const {
   availableKey,
+  credentials,
   defaults,
+  forgetSessionKey,
   readKey,
   saveConfig,
 } = require("../app/providers");
@@ -39,6 +41,16 @@ test("the public catalog lists only screen-capable models, free first", async ()
       data: [
         vision("anthropic/claude-sonnet-4.6"),
         vision(model),
+        vision("nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"),
+        vision("openrouter/free"),
+        {
+          ...vision("subquadratic/subq-savant-1.4"),
+          pricing: { prompt: "0", completion: "0" },
+        },
+        {
+          ...vision("vendor/paid"),
+          pricing: { prompt: "0.1", completion: "0.2" },
+        },
         vision("vendor/text-only", ["text"]),
         vision("vendor/no-tools", ["image"], ["text"], []),
         vision("vendor/batch:batch"),
@@ -46,9 +58,15 @@ test("the public catalog lists only screen-capable models, free first", async ()
       ],
     });
   });
+  // Every free screen-capable model is listed and labeled, including the
+  // $0 model with no ":free" tag; text-only and tool-less ones are not.
   assert.deepEqual(list, [
-    { id: model },
+    { id: "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", free: true },
+    { id: model, free: true },
+    { id: "openrouter/free", free: true },
+    { id: "subquadratic/subq-savant-1.4", free: true },
     { id: "anthropic/claude-sonnet-4.6" },
+    { id: "vendor/paid" },
   ]);
   await assert.rejects(
     kiloModels(async () => new Response(null, { status: 503 })),
@@ -153,4 +171,34 @@ test("a Kilo screen request streams using the bearer token", async () => {
   );
   await client.ask("What is on my screen?");
   assert.deepEqual(replies, ["A browser window"]);
+});
+
+test("a locked key store holds a Kilo token in memory only", () => {
+  const locked = {
+    isEncryptionAvailable: () => true,
+    getSelectedStorageBackend: () => "basic_text",
+    encryptString: () => {
+      throw Error("must not encrypt to basic_text");
+    },
+    decryptString: () => {
+      throw Error("locked");
+    },
+  };
+  const prefs = { provider: "kilo", model, preferences: "" };
+  const saved = saveConfig(
+    {},
+    { ...prefs, key: "kilo_pat_synthetic" },
+    locked,
+    {},
+  );
+  assert.equal(saved.kiloSecret, undefined);
+  assert(!JSON.stringify(saved).includes("kilo_pat_synthetic"));
+  assert.equal(readKey("kilo", saved, locked, {}), "kilo_pat_synthetic");
+  assert.equal(credentials(saved, {}).kilo.session, true);
+  // Switching model without re-pasting keeps working this session.
+  const again = saveConfig(saved, prefs, locked, {});
+  assert.equal(readKey("kilo", again, locked, {}), "kilo_pat_synthetic");
+  forgetSessionKey("kilo");
+  assert.equal(readKey("kilo", saved, locked, {}), "");
+  assert.throws(() => saveConfig(saved, prefs, locked, {}), /Kilo API key/);
 });

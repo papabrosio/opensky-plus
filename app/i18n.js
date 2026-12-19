@@ -72,6 +72,16 @@ const korean = {
   "Paste a key": "키 붙여넣기",
   "Checking…": "확인 중…",
   "Not accepted": "승인되지 않음",
+  Free: "무료",
+  "Key store locked": "키 저장소 잠김",
+  "Key for this session only. Unlock the system key store, then save it again to keep it.":
+    "이 세션에서만 사용하는 키입니다. 시스템 키 저장소를 잠금 해제한 뒤 다시 저장하면 보관됩니다.",
+  "If the system key store is locked, the key is used for this session only and is not saved. Unlock it, then save the key again to keep it.":
+    "시스템 키 저장소가 잠겨 있으면 키는 이 세션에서만 사용되고 저장되지 않습니다. 잠금을 해제한 뒤 키를 다시 저장하면 보관됩니다.",
+  "Free, smaller and quicker, and sees your screen. NVIDIA logs free sessions for trial use.":
+    "무료이고 더 작고 빠르며 화면을 볼 수 있습니다. NVIDIA는 체험용 무료 세션을 기록합니다.",
+  "Free. Kilo picks a free model that can see your screen; which one can change.":
+    "무료입니다. Kilo가 화면을 볼 수 있는 무료 모델을 고르며, 모델은 바뀔 수 있습니다.",
   "Encrypted on {computer}. Only ever sent to {service}, never to Opensky.":
     "{computer}에 암호화되어 저장됩니다. {service}(으)로만 전송되며 Opensky로는 전송되지 않습니다.",
   "Encrypted on {computer}. Only ever sent to the service it belongs to.":
@@ -834,6 +844,16 @@ const simplifiedChinese = {
   "Paste a key": "粘贴密钥",
   "Checking…": "正在检查…",
   "Not accepted": "未被接受",
+  Free: "免费",
+  "Key store locked": "密钥库已锁定",
+  "Key for this session only. Unlock the system key store, then save it again to keep it.":
+    "密钥仅用于本次会话。解锁系统密钥库后重新保存即可保留。",
+  "If the system key store is locked, the key is used for this session only and is not saved. Unlock it, then save the key again to keep it.":
+    "如果系统密钥库已锁定，密钥仅用于本次会话且不会保存。解锁后重新保存密钥即可保留。",
+  "Free, smaller and quicker, and sees your screen. NVIDIA logs free sessions for trial use.":
+    "免费、更小更快，并能看到你的屏幕。NVIDIA 会记录免费试用会话。",
+  "Free. Kilo picks a free model that can see your screen; which one can change.":
+    "免费。Kilo 会挑选能看到你屏幕的免费模型，具体模型可能变化。",
   "Encrypted on {computer}. Only ever sent to {service}, never to Opensky.":
     "在{computer}上加密保存。只会发送给 {service}，绝不会发送给 Opensky。",
   "Encrypted on {computer}. Only ever sent to the service it belongs to.":
@@ -1549,9 +1569,6 @@ const simplifiedChinese = {
     "请使用以 sk-or- 开头的 OpenRouter 密钥。",
   "Use a Gemini API key from Google AI Studio.":
     "请使用在 Google AI Studio 获取的 Gemini API 密钥。",
-
-  "Unlock the system key store or set both OPENSKY_CUSTOM_BASE_URL and OPENSKY_CUSTOM_API_KEY.":
-    "请解锁系统密钥库，或同时设置 OPENSKY_CUSTOM_BASE_URL 和 OPENSKY_CUSTOM_API_KEY。",
   "Unexpected sign-in location.": "登录地址异常。",
   "Sign-in timed out. Try again.": "登录超时，请重试。",
   "Sign-in was cancelled.": "登录已取消。",
@@ -1622,6 +1639,16 @@ const traditionalChinese = {
   "Paste a key": "貼上金鑰",
   "Checking…": "正在檢查…",
   "Not accepted": "未被接受",
+  Free: "免費",
+  "Key store locked": "金鑰庫已鎖定",
+  "Key for this session only. Unlock the system key store, then save it again to keep it.":
+    "金鑰僅用於本次工作階段。解鎖系統金鑰庫後重新儲存即可保留。",
+  "If the system key store is locked, the key is used for this session only and is not saved. Unlock it, then save the key again to keep it.":
+    "如果系統金鑰庫已鎖定，金鑰僅用於本次工作階段且不會儲存。解鎖後重新儲存金鑰即可保留。",
+  "Free, smaller and quicker, and sees your screen. NVIDIA logs free sessions for trial use.":
+    "免費、更小更快，並能看到你的螢幕。NVIDIA 會記錄免費試用工作階段。",
+  "Free. Kilo picks a free model that can see your screen; which one can change.":
+    "免費。Kilo 會挑選能看到你螢幕的免費模型，具體模型可能變化。",
   "Encrypted on {computer}. Only ever sent to {service}, never to Opensky.":
     "在{computer}上加密儲存。只會傳送給 {service}，絕不會傳送給 Opensky。",
   "Encrypted on {computer}. Only ever sent to the service it belongs to.":
@@ -2338,9 +2365,6 @@ const traditionalChinese = {
     "請使用以 sk-or- 開頭的 OpenRouter 金鑰。",
   "Use a Gemini API key from Google AI Studio.":
     "請使用從 Google AI Studio 取得的 Gemini API 金鑰。",
-
-  "Unlock the system key store or set both OPENSKY_CUSTOM_BASE_URL and OPENSKY_CUSTOM_API_KEY.":
-    "請解鎖系統金鑰庫，或同時設定 OPENSKY_CUSTOM_BASE_URL 和 OPENSKY_CUSTOM_API_KEY。",
   "Unexpected sign-in location.": "登入網址異常。",
   "Sign-in timed out. Try again.": "登入逾時，請再試一次。",
   "Sign-in was cancelled.": "已取消登入。",

@@ -252,7 +252,7 @@ Opensky doesn’t have an AI of its own. You choose one, and you can change it w
 | **AI-1** | The AI you have stays connected until the new one works. |
 | **AI-2** | A key is checked before it’s saved, with one small request that carries no voice, screen or request of yours. |
 | **AI-3** | A key is only ever sent to the company it belongs to. A server’s key belongs to one address and isn’t sent to another. |
-| **AI-4** | Keys are encrypted by your system. If it can’t do that, Opensky doesn’t save the key. |
+| **AI-4** | Keys are encrypted by your system. If it can’t do that (for example a locked KDE Wallet), Opensky never saves the key in plaintext: it is held in memory for that session only, Settings says so, and it is gone when Opensky quits. Unlock the key store and save the key again to keep it. |
 | **AI-5** | Opensky never switches to another AI by itself, and a failed ChatGPT request never turns into API charges. |
 | **AI-6** | Switching AI turns off **Share button names**, changes **Never** ask back to **Only when it matters**, and doesn’t carry over permission to listen when the bar opens. |
 | **AI-7** | Only models that can see pictures are offered. Your own server’s models are tried with a tiny test picture, never with your screen. |

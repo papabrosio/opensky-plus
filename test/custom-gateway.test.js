@@ -3,7 +3,12 @@ const assert = require("node:assert/strict");
 const { createServer } = require("node:http");
 const { once } = require("node:events");
 const { normalizeBaseUrl } = require("../app/gateway-url");
-const { saveConfig, credentials, readKey } = require("../app/providers");
+const {
+  saveConfig,
+  credentials,
+  readKey,
+  forgetSessionKey,
+} = require("../app/providers");
 const { CustomGateway } = require("../app/vercel");
 const { endpoint } = require("../app/local-services");
 
@@ -216,4 +221,42 @@ test("a local gateway gets the transcript, tools and updated image, and cannot r
   assert.ok(events.at(-1).error);
   assert.equal(requests.length, 3);
   assert.equal(requests.at(-1).path, "/redirect/chat/completions");
+});
+
+test("a locked key store holds a server key in memory, bound to its address", () => {
+  const locked = {
+    isEncryptionAvailable: () => false,
+    encryptString: () => {
+      throw Error("unavailable");
+    },
+    decryptString: () => {
+      throw Error("locked");
+    },
+  };
+  const saved = saveConfig(
+    {},
+    {
+      provider: "custom",
+      model: "vision",
+      baseUrl: root,
+      key: "server-secret",
+      preferences: "",
+    },
+    locked,
+    {},
+  );
+  assert.equal(saved.customSecret, undefined);
+  assert(!JSON.stringify(saved).includes("server-secret"));
+  assert.equal(readKey("custom", saved, locked, {}), "server-secret");
+  assert.equal(
+    readKey(
+      "custom",
+      { ...saved, customBaseUrl: "https://other.example.com/v1" },
+      locked,
+      {},
+    ),
+    "",
+  );
+  forgetSessionKey("custom");
+  assert.equal(readKey("custom", saved, locked, {}), "");
 });

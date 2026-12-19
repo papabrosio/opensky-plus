@@ -66,6 +66,7 @@ const {
   credentials,
   readKey,
   saveConfig,
+  forgetSessionKey,
   codexModels,
   liveModels,
   slots,
@@ -775,6 +776,8 @@ handle("connect", async (choice) => {
   const secret = readKey(connection, next, safeStorage, providerEnv);
   if (slots[connection] && connection !== "custom" && (key || !same))
     await checkKey(connection, model, secret).catch((error) => {
+      // A session-only key the service refused is not kept.
+      if (key) forgetSessionKey(connection);
       throw error.text ? Error(tr(error.text, error.values)) : error;
     });
   // Speech stays here whenever Opensky brings its own speech server.
@@ -806,6 +809,7 @@ handle("forgetKey", () => {
   const next = { ...config };
   if (next.autoListen) delete next.autoListen;
   delete next[slot];
+  forgetSessionKey(provider());
   write(next);
   stop();
   refreshSettings();
@@ -848,7 +852,12 @@ handle("models", async () => {
         )
       ).models.filter((m) => m.sees !== false),
   }[id];
-  return list ? (await list()).map((m) => ({ id: m.id })) : [];
+  return list
+    ? (await list()).map((m) => ({
+        id: m.id,
+        ...(m.free ? { free: true } : {}),
+      }))
+    : [];
 });
 const openMicrophone = () =>
   shell.openExternal(
