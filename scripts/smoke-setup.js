@@ -96,26 +96,64 @@ module.exports = async function checkSetup({
   assert(
     await run('view.textContent.includes("Only ever sent to OpenRouter")'),
   );
-  if (store.locked) {
-    await next();
-    await sees(
-      'view.querySelector("[role=alert]")?.textContent.includes("Unlock the system key store")',
+  // A locked key store no longer blocks setup: the key is checked with its
+  // service and held for this session only, in main-process memory.
+  const sessionOnly = store.locked;
+  if (sessionOnly) {
+    assert(
+      await run(
+        'view.textContent.includes("the key is used for this session only and is not saved")',
+      ),
+      "Setup explains the session-only key before it is sent",
     );
-    assert.equal(await run("prefs.configured"), false);
-    assert.equal(keys.seen.length, 0, "A key that can't be kept isn't sent");
+    await next();
+    await sees('step !== "key"');
+    assert.deepEqual(
+      keys.seen.map(([id]) => id),
+      ["openrouter"],
+      "A session-only key is still checked with its service",
+    );
+    assert.equal(await run("prefs.configured"), true);
+    assert.equal(await run("prefs.provider"), "openrouter");
+    assert.equal(
+      await run("prefs.credentials.openrouter.session"),
+      true,
+      "The key is held for this session",
+    );
+    assert.equal(
+      await run("prefs.credentials.openrouter.saved"),
+      false,
+      "A session-only key is not persisted to disk config",
+    );
+    // Unlock the store and walk the refusal path on the key screen again.
     store.locked = false;
+    await run('go("key")');
+    await title("Paste your API key");
+    await type("sk-or-v1-" + "0".repeat(64));
+    await sees('view.querySelector(".tag").textContent === "OpenRouter"');
   }
   keys.refuse = "OpenRouter didn’t accept this key.";
   await next();
   await sees('view.querySelector("[role=alert]")?.textContent.length > 0');
-  assert.equal(await run("prefs.configured"), false);
+  // A refused key never replaces the connection that already worked: with a
+  // session-only key that means setup stays configured, without one it
+  // stays unconfigured.
+  assert.equal(await run("prefs.configured"), sessionOnly);
   keys.refuse = "";
   await next();
   await sees('step !== "key"');
   assert.deepEqual(
     keys.seen.map(([id]) => id),
-    ["openrouter", "openrouter"],
+    sessionOnly
+      ? ["openrouter", "openrouter", "openrouter"]
+      : ["openrouter", "openrouter"],
   );
+  assert.equal(
+    await run("prefs.credentials.openrouter.saved"),
+    true,
+    "Once the store is unlocked the key is saved",
+  );
+  assert.equal(await run("prefs.credentials.openrouter.session"), false);
   assert.equal(await run("prefs.provider"), "openrouter");
   assert(
     !(await run("JSON.stringify(prefs).includes('sk-or-v1')")),
