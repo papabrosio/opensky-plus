@@ -20,7 +20,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run check
+      # Same checks as `npm run check`, split so a hanging test fails fast
+      # with its name instead of eating the whole job timeout.
+      - run: npx prettier --check app scripts test "design/*.html" "design/*.json" package.json
+      - run: node --test --test-timeout=120000
       - run: xvfb-run -a npm run smoke
       - name: Package AppImage and portable archive
         run: npm run dist:linux
